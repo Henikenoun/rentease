@@ -1,0 +1,330 @@
+name: rentease
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-node-security: &node-security
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-database-environment: &database-environment
+  NODE_ENV: ${NODE_ENV:-development}
+  DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+
+x-api-environment: &api-environment
+  <<: *database-environment
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0
+  MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+  MINIO_REGION: ${MINIO_REGION:-us-east-1}
+  MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env}
+  MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env}
+  MINIO_BUCKET_DOCUMENTS: ${MINIO_BUCKET_DOCUMENTS:-rentease-documents}
+  MINIO_BUCKET_MEDIA: ${MINIO_BUCKET_MEDIA:-rentease-media}
+  MINIO_BUCKET_SIGNATURES: ${MINIO_BUCKET_SIGNATURES:-rentease-signatures}
+  PROPERTY_MEDIA_REMOTE_HOSTS: ${PROPERTY_MEDIA_REMOTE_HOSTS:-images.unsplash.com}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env}
+  ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-900}
+  REFRESH_TOKEN_TTL_SECONDS: ${REFRESH_TOKEN_TTL_SECONDS:-604800}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+  SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+  AI_QUEUE_TIMEOUT_MS: ${AI_QUEUE_TIMEOUT_MS:-1500}
+  AI_MAX_RETRIES: ${AI_MAX_RETRIES:-2}
+  AI_AUTO_TRIAGE: ${AI_AUTO_TRIAGE:-false}
+  CHAT_AI_ENABLED: ${CHAT_AI_ENABLED:-false}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  AI_PROVIDER_TIMEOUT_MS: ${AI_PROVIDER_TIMEOUT_MS:-12000}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+x-worker-environment: &worker-environment
+  <<: *database-environment
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0
+  AI_ENABLED: ${AI_ENABLED:-false}
+  AI_PROVIDER: ${AI_PROVIDER:-gemini}
+  AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  AI_PROVIDER_TIMEOUT_MS: ${AI_PROVIDER_TIMEOUT_MS:-12000}
+  AI_WORKER_CONCURRENCY: ${AI_WORKER_CONCURRENCY:-2}
+  AI_DAILY_REQUEST_LIMIT: ${AI_DAILY_REQUEST_LIMIT:-200}
+  AI_REDACTION_ENABLED: ${AI_REDACTION_ENABLED:-true}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:18.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/18/docker
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    expose:
+      - "5432"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 60s
+    networks:
+      - data
+    logging: *default-logging
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command:
+      - sh
+      - -ec
+      - exec redis-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"
+    volumes:
+      - redis_data:/data
+    expose:
+      - "6379"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - redis-cli --no-auth-warning -a "$$REDIS_PASSWORD" ping | grep -q PONG
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    stop_grace_period: 30s
+    networks:
+      - data
+    logging: *default-logging
+
+  minio:
+    <<: *node-security
+    image: ${MINIO_IMAGE:-quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    restart: unless-stopped
+    read_only: true
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      MINIO_BROWSER: "off"
+    command:
+      - server
+      - /data
+    volumes:
+      - minio_data:/data
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    expose:
+      - "9000"
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1:9000/minio/health/ready
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    stop_grace_period: 60s
+    networks:
+      - data
+    logging: *default-logging
+
+  minio-init:
+    <<: *node-security
+    build:
+      context: infra/minio
+      dockerfile: Dockerfile
+      args:
+        MINIO_MC_IMAGE: ${MINIO_MC_IMAGE:-quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z}
+    restart: "no"
+    read_only: true
+    environment:
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env}
+      MINIO_BUCKET_DOCUMENTS: ${MINIO_BUCKET_DOCUMENTS:-rentease-documents}
+      MINIO_BUCKET_MEDIA: ${MINIO_BUCKET_MEDIA:-rentease-media}
+      MINIO_BUCKET_SIGNATURES: ${MINIO_BUCKET_SIGNATURES:-rentease-signatures}
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - data
+    logging: *default-logging
+
+  migrate:
+    <<: *node-security
+    build:
+      context: apps/api
+      dockerfile: Dockerfile
+      target: build
+    restart: "no"
+    environment:
+      <<: *database-environment
+      SEED_MANAGER_PASSWORD: ${SEED_MANAGER_PASSWORD:-}
+      SEED_TENANT_PASSWORD: ${SEED_TENANT_PASSWORD:-}
+    command:
+      - npm
+      - run
+      - migration:run
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data
+    logging: *default-logging
+
+  api:
+    <<: *node-security
+    build:
+      context: apps/api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *api-environment
+      PORT: "3001"
+      API_HEALTH_PATH: ${API_HEALTH_PATH:-/api/health}
+    expose:
+      - "3001"
+    volumes:
+      - uploads_data:/app/storage
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001'+process.env.API_HEALTH_PATH).then(r=>{if(!r.ok)throw Error(r.status)}).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    stop_grace_period: 30s
+    networks:
+      - frontend
+      - data
+    logging: *default-logging
+
+  worker:
+    <<: *node-security
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *worker-environment
+    volumes:
+      - uploads_data:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    stop_grace_period: 60s
+    networks:
+      - data
+    logging: *default-logging
+
+  web:
+    <<: *node-security
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-/api}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_BASE_URL:-/api}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-/api}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_BASE_URL:-/api}
+      INTERNAL_API_URL: http://api:3001
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r=>{if(r.status>=500)throw Error(r.status)}).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 30s
+    networks:
+      - frontend
+    logging: *default-logging
+
+  gateway:
+    build:
+      context: infra/nginx
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O - http://127.0.0.1:8080/healthz | grep -q '"status":"ok"'
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    stop_grace_period: 30s
+    networks:
+      - frontend
+    logging: *default-logging
+
+networks:
+  frontend:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  uploads_data:

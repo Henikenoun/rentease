@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Compiled output and caches
+dist/
+**/dist/
+.next/
+**/.next/
+coverage/
+**/coverage/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# Runtime state
+logs/
+*.log
+*.pid
+uploads/
+backups/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Temporary files
+tmp/
+temp/
+*.swp
+*.swo

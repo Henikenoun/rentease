@@ -1,0 +1,19 @@
+{
+  "name": "RentEase — gestion locative humaine",
+  "short_name": "RentEase",
+  "description": "La gestion locative claire, guidée et proche de chacun.",
+  "start_url": "/espace/tableau-de-bord",
+  "display": "standalone",
+  "background_color": "#f7f2e8",
+  "theme_color": "#123f35",
+  "lang": "fr",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

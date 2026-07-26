@@ -1,0 +1,34 @@
+{
+  "name": "rentease",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme de gestion locative RentEase",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "apps/worker"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "overrides": {
+    "js-yaml": "5.2.2",
+    "postcss": "8.5.23",
+    "sharp": "0.35.3"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "check:product": "node scripts/product-readiness.mjs",
+    "db:migrate": "npm run migration:run --workspace=@rentease/api --if-present",
+    "db:seed": "npm run seed --workspace=@rentease/api --if-present",
+    "compose:up": "docker compose up --build -d",
+    "compose:down": "docker compose down",
+    "compose:logs": "docker compose logs -f --tail=200",
+    "compose:validate": "docker compose config --quiet"
+  }
+}

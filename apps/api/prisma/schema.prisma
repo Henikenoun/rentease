@@ -1,0 +1,646 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MANAGER
+  TENANT
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+  ARCHIVED
+}
+
+enum BuildingStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum UnitType {
+  APARTMENT
+  HOUSE
+  OFFICE
+  RETAIL
+  PARKING
+  STORAGE
+  OTHER
+}
+
+enum PropertyMediaKind {
+  IMAGE
+  DOCUMENT
+}
+
+enum LeaseStatus {
+  DRAFT
+  ACTIVE
+  NOTICE
+  ENDED
+  CANCELLED
+  ARCHIVED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CARD
+  CASH
+  OTHER
+}
+
+enum ClaimPriority {
+  LOW
+  MEDIUM
+  HIGH
+  EMERGENCY
+}
+
+enum ClaimStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_TENANT
+  RESOLVED
+  CLOSED
+}
+
+enum AiStatus {
+  NOT_REQUESTED
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum StoredFileStatus {
+  PENDING
+  READY
+  REJECTED
+  DELETED
+}
+
+enum LeaseDocumentKind {
+  LEASE_CONTRACT
+  INVENTORY
+  NOTICE
+  RECEIPT
+  OTHER
+}
+
+enum LeaseDocumentStatus {
+  DRAFT
+  GENERATING
+  READY
+  SIGNING
+  SIGNED
+  VOID
+  FAILED
+}
+
+enum SignatureRequestStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  DECLINED
+  EXPIRED
+  CANCELLED
+  FAILED
+}
+
+enum SignatureParticipantStatus {
+  PENDING
+  SIGNED
+  DECLINED
+}
+
+enum ClaimEventType {
+  CREATED
+  MESSAGE
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  ASSIGNED
+  ATTACHMENT_ADDED
+  AI_REVIEWED
+  RESOLUTION_PROPOSED
+  RESOLUTION_CONFIRMED
+  REOPENED
+  RATED
+  APPOINTMENT_SCHEDULED
+}
+
+enum ClaimEventVisibility {
+  TENANT
+  INTERNAL
+}
+
+enum ChatConversationStatus {
+  OPEN
+  CLOSED
+}
+
+enum ChatMessageRole {
+  USER
+  ASSISTANT
+}
+
+enum ChatMessageStatus {
+  QUEUED
+  COMPLETED
+  FAILED
+}
+
+model Organization {
+  id              String           @id @default(uuid()) @db.Uuid
+  slug            String           @unique @db.VarChar(80)
+  name            String           @db.VarChar(160)
+  locale          String           @default("fr-TN") @db.VarChar(16)
+  currency        String           @default("TND") @db.Char(3)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  users           User[]
+  properties      Property[]
+  buildings       Building[]
+  floors          Floor[]
+  propertyMedia   PropertyMedia[]
+  leases          Lease[]
+  leaseDocuments  LeaseDocument[]
+  signatureRequests SignatureRequest[]
+  signatureParticipants SignatureParticipant[]
+  payments        Payment[]
+  claims          Claim[]
+  claimEvents     ClaimEvent[]
+  claimAttachments ClaimAttachment[]
+  storedFiles     StoredFile[]
+  chatConversations ChatConversation[]
+  chatMessages    ChatMessage[]
+  refreshSessions RefreshSession[]
+  auditLogs       AuditLog[]
+
+  @@map("organizations")
+}
+
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid @map("organization_id")
+  email           String           @db.VarChar(254)
+  passwordHash    String           @map("password_hash")
+  firstName       String           @db.VarChar(80) @map("first_name")
+  lastName        String           @db.VarChar(80) @map("last_name")
+  role            UserRole
+  isActive        Boolean          @default(true) @map("is_active")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leases          Lease[]          @relation("TenantLeases")
+  claims          Claim[]          @relation("TenantClaims")
+  assignedClaims  Claim[]          @relation("ClaimAssignee")
+  claimEvents     ClaimEvent[]      @relation("ClaimEventActor")
+  storedFiles     StoredFile[]      @relation("StoredFileCreator")
+  leaseDocuments  LeaseDocument[]   @relation("LeaseDocumentCreator")
+  signatureParticipants SignatureParticipant[]
+  chatConversations ChatConversation[]
+  chatMessages    ChatMessage[]     @relation("ChatMessageAuthor")
+  refreshSessions RefreshSession[]
+  auditLogs       AuditLog[]       @relation("AuditActor")
+
+  @@unique([organizationId, email])
+  @@unique([id, organizationId])
+  @@index([organizationId, role])
+  @@map("users")
+}
+
+model Building {
+  id              String         @id @default(uuid()) @db.Uuid
+  organizationId  String         @db.Uuid @map("organization_id")
+  reference       String         @db.VarChar(40)
+  name            String         @db.VarChar(160)
+  addressLine1    String         @db.VarChar(200) @map("address_line_1")
+  addressLine2    String?        @db.VarChar(200) @map("address_line_2")
+  city            String         @db.VarChar(100)
+  postalCode      String?        @db.VarChar(20) @map("postal_code")
+  countryCode     String         @default("TN") @db.Char(2) @map("country_code")
+  status          BuildingStatus @default(ACTIVE)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  floors          Floor[]
+  properties      Property[]
+
+  @@unique([organizationId, reference])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@map("buildings")
+}
+
+model Floor {
+  id              String       @id @default(uuid()) @db.Uuid
+  organizationId  String       @db.Uuid @map("organization_id")
+  buildingId      String       @db.Uuid @map("building_id")
+  level           Int
+  label           String       @db.VarChar(80)
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  building        Building     @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  properties      Property[]
+
+  @@unique([organizationId, buildingId, level])
+  @@unique([id, organizationId])
+  @@unique([id, buildingId, organizationId])
+  @@index([organizationId, buildingId])
+  @@map("floors")
+}
+
+model Property {
+  id              String         @id @default(uuid()) @db.Uuid
+  organizationId  String         @db.Uuid @map("organization_id")
+  buildingId      String?        @db.Uuid @map("building_id")
+  floorId         String?        @db.Uuid @map("floor_id")
+  reference       String         @db.VarChar(40)
+  name            String         @db.VarChar(160)
+  addressLine1    String         @db.VarChar(200) @map("address_line_1")
+  addressLine2    String?        @db.VarChar(200) @map("address_line_2")
+  city            String         @db.VarChar(100)
+  postalCode      String?        @db.VarChar(20) @map("postal_code")
+  countryCode     String         @default("TN") @db.Char(2) @map("country_code")
+  status          PropertyStatus @default(AVAILABLE)
+  unitNumber      String?        @db.VarChar(40) @map("unit_number")
+  unitType        UnitType       @default(APARTMENT) @map("unit_type")
+  surfaceM2       Decimal?       @db.Decimal(10, 2) @map("surface_m2")
+  monthlyRent     Decimal        @db.Decimal(12, 2) @map("monthly_rent")
+  currency        String         @default("TND") @db.Char(3)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  building        Building?      @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  floor           Floor?         @relation(fields: [floorId], references: [id], onDelete: SetNull)
+  leases          Lease[]
+  media           PropertyMedia[]
+
+  @@unique([organizationId, reference])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, buildingId, floorId])
+  @@map("properties")
+}
+
+model PropertyMedia {
+  id              String            @id @default(uuid()) @db.Uuid
+  organizationId  String            @db.Uuid @map("organization_id")
+  propertyId      String            @db.Uuid @map("property_id")
+  kind            PropertyMediaKind
+  storageKey      String            @db.VarChar(500) @map("storage_key")
+  originalName    String            @db.VarChar(255) @map("original_name")
+  mimeType        String            @db.VarChar(127) @map("mime_type")
+  sizeBytes       Int               @map("size_bytes")
+  sortOrder       Int               @default(0) @map("sort_order")
+  fileId          String?           @db.Uuid @map("file_id")
+  externalUrl     String?           @db.VarChar(2048) @map("external_url")
+  altText         String?           @db.VarChar(255) @map("alt_text")
+  creditName      String?           @db.VarChar(160) @map("credit_name")
+  creditUrl       String?           @db.VarChar(2048) @map("credit_url")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property        Property          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  file            StoredFile?       @relation(fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, storageKey])
+  @@index([organizationId, propertyId, sortOrder])
+  @@index([organizationId, propertyId, kind, sortOrder])
+  @@map("property_media")
+}
+
+model Lease {
+  id              String       @id @default(uuid()) @db.Uuid
+  organizationId  String       @db.Uuid @map("organization_id")
+  propertyId      String       @db.Uuid @map("property_id")
+  tenantId        String       @db.Uuid @map("tenant_id")
+  status          LeaseStatus  @default(DRAFT)
+  startsAt        DateTime     @db.Date @map("starts_at")
+  endsAt          DateTime?    @db.Date @map("ends_at")
+  monthlyRent     Decimal      @db.Decimal(12, 2) @map("monthly_rent")
+  depositAmount   Decimal      @default(0) @db.Decimal(12, 2) @map("deposit_amount")
+  currency        String       @default("TND") @db.Char(3)
+  noticeAt        DateTime?    @db.Date @map("notice_at")
+  endedAt         DateTime?    @map("ended_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property        Property     @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  tenant          User         @relation("TenantLeases", fields: [tenantId], references: [id], onDelete: Restrict)
+  payments        Payment[]
+  claims          Claim[]
+  documents       LeaseDocument[]
+  chatConversations ChatConversation[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, tenantId, status])
+  @@index([organizationId, propertyId])
+  @@map("leases")
+}
+
+model Payment {
+  id              String        @id @default(uuid()) @db.Uuid
+  organizationId  String        @db.Uuid @map("organization_id")
+  leaseId         String        @db.Uuid @map("lease_id")
+  idempotencyKey  String        @db.VarChar(100) @map("idempotency_key")
+  amount          Decimal       @db.Decimal(12, 2)
+  currency        String        @db.Char(3)
+  status          PaymentStatus @default(PENDING)
+  method          PaymentMethod?
+  reference       String?       @db.VarChar(120)
+  dueAt           DateTime      @db.Date @map("due_at")
+  paidAt          DateTime?     @map("paid_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lease           Lease         @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, leaseId, dueAt])
+  @@index([organizationId, status, dueAt])
+  @@map("payments")
+}
+
+model Claim {
+  id              String        @id @default(uuid()) @db.Uuid
+  organizationId  String        @db.Uuid @map("organization_id")
+  leaseId         String        @db.Uuid @map("lease_id")
+  tenantId        String        @db.Uuid @map("tenant_id")
+  assignedToId    String?       @db.Uuid @map("assigned_to_id")
+  title           String        @db.VarChar(160)
+  description     String        @db.Text
+  category        String?       @db.VarChar(80)
+  priority        ClaimPriority @default(MEDIUM)
+    status          ClaimStatus   @default(OPEN)
+    aiStatus        AiStatus      @default(NOT_REQUESTED) @map("ai_status")
+    aiRequestVersion Int          @default(0) @map("ai_request_version")
+    aiProcessingJobId String?     @db.VarChar(160) @map("ai_processing_job_id")
+    aiProcessingStartedAt DateTime? @map("ai_processing_started_at")
+    aiProvider      String?       @db.VarChar(80) @map("ai_provider")
+    aiCategory      String?       @db.VarChar(80) @map("ai_category")
+  aiSummary       String?       @db.Text @map("ai_summary")
+  aiSuggestedPriority ClaimPriority? @map("ai_suggested_priority")
+  aiSuggestedReply String?      @db.Text @map("ai_suggested_reply")
+  aiMissingInformation Json?    @map("ai_missing_information")
+  aiRequiresEmergencyAction Boolean? @map("ai_requires_emergency_action")
+  aiReviewDecision String?      @db.VarChar(20) @map("ai_review_decision")
+  aiReviewedAt    DateTime?     @map("ai_reviewed_at")
+  aiConfidence    Decimal?      @db.Decimal(4, 3) @map("ai_confidence")
+  attachments     Json?
+  firstRespondedAt DateTime?    @map("first_responded_at")
+  responseDueAt   DateTime?     @map("response_due_at")
+  resolutionDueAt DateTime?     @map("resolution_due_at")
+  resolutionSummary String?     @db.Text @map("resolution_summary")
+  resolutionConfirmedAt DateTime? @map("resolution_confirmed_at")
+  satisfactionRating Int?       @map("satisfaction_rating")
+  scheduledAt     DateTime?     @map("scheduled_at")
+  lastActivityAt  DateTime      @default(now()) @map("last_activity_at")
+  closedAt        DateTime?     @map("closed_at")
+  revision        Int           @default(0)
+  resolvedAt      DateTime?     @map("resolved_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lease           Lease         @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  tenant          User          @relation("TenantClaims", fields: [tenantId], references: [id], onDelete: Restrict)
+  assignedTo      User?         @relation("ClaimAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  events          ClaimEvent[]
+  claimAttachments ClaimAttachment[]
+  chatConversations ChatConversation[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status, priority])
+  @@index([organizationId, tenantId, createdAt])
+  @@index([organizationId, assignedToId, status])
+  @@index([organizationId, responseDueAt, resolutionDueAt])
+  @@map("claims")
+}
+
+model ClaimEvent {
+  id              String               @id @default(uuid()) @db.Uuid
+  organizationId  String               @db.Uuid @map("organization_id")
+  claimId         String               @db.Uuid @map("claim_id")
+  actorUserId     String?              @db.Uuid @map("actor_user_id")
+  type            ClaimEventType
+  visibility      ClaimEventVisibility @default(TENANT)
+  message         String?              @db.Text
+  metadata        Json?
+  createdAt       DateTime             @default(now()) @map("created_at")
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  claim           Claim                @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  actor           User?                @relation("ClaimEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, claimId, createdAt])
+  @@map("claim_events")
+}
+
+model StoredFile {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid @map("organization_id")
+  createdByUserId String           @db.Uuid @map("created_by_user_id")
+  bucket          String           @db.VarChar(100)
+  objectKey       String           @db.VarChar(500) @map("object_key")
+  originalName    String           @db.VarChar(255) @map("original_name")
+  declaredMimeType String          @db.VarChar(127) @map("declared_mime_type")
+  detectedMimeType String          @db.VarChar(127) @map("detected_mime_type")
+  sizeBytes       Int              @map("size_bytes")
+  sha256          String           @db.Char(64)
+  status          StoredFileStatus @default(PENDING)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  readyAt         DateTime?        @map("ready_at")
+  deletedAt       DateTime?        @map("deleted_at")
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy       User             @relation("StoredFileCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  propertyMedia   PropertyMedia[]
+  claimAttachments ClaimAttachment[]
+  sourceDocuments LeaseDocument[]  @relation("LeaseDocumentSourceFile")
+  signedDocuments LeaseDocument[]  @relation("LeaseDocumentSignedFile")
+
+  @@unique([organizationId, objectKey])
+  @@unique([id, organizationId])
+  @@index([organizationId, status, createdAt])
+  @@map("stored_files")
+}
+
+model ClaimAttachment {
+  id              String       @id @default(uuid()) @db.Uuid
+  organizationId  String       @db.Uuid @map("organization_id")
+  claimId         String       @db.Uuid @map("claim_id")
+  fileId          String       @db.Uuid @map("file_id")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  claim           Claim        @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  file            StoredFile   @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, claimId, fileId])
+  @@index([organizationId, claimId])
+  @@map("claim_attachments")
+}
+
+model LeaseDocument {
+  id              String              @id @default(uuid()) @db.Uuid
+  organizationId  String              @db.Uuid @map("organization_id")
+  leaseId         String              @db.Uuid @map("lease_id")
+  createdByUserId String              @db.Uuid @map("created_by_user_id")
+  sourceFileId    String?             @db.Uuid @map("source_file_id")
+  signedFileId    String?             @db.Uuid @map("signed_file_id")
+  kind            LeaseDocumentKind
+  title           String              @db.VarChar(180)
+  version         Int                 @default(1)
+  templateVersion String?             @db.VarChar(40) @map("template_version")
+  status          LeaseDocumentStatus @default(DRAFT)
+  renderedAt      DateTime?           @map("rendered_at")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lease           Lease               @relation(fields: [leaseId], references: [id], onDelete: Restrict)
+  createdBy       User                @relation("LeaseDocumentCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  sourceFile      StoredFile?         @relation("LeaseDocumentSourceFile", fields: [sourceFileId], references: [id], onDelete: Restrict)
+  signedFile      StoredFile?         @relation("LeaseDocumentSignedFile", fields: [signedFileId], references: [id], onDelete: Restrict)
+  signatureRequests SignatureRequest[]
+
+  @@unique([organizationId, leaseId, kind, version])
+  @@unique([id, organizationId])
+  @@index([organizationId, leaseId, status])
+  @@map("lease_documents")
+}
+
+model SignatureRequest {
+  id                String                 @id @default(uuid()) @db.Uuid
+  organizationId    String                 @db.Uuid @map("organization_id")
+  documentId        String                 @db.Uuid @map("document_id")
+  provider          String                 @default("internal") @db.VarChar(40)
+  externalRequestId String?                @db.VarChar(160) @map("external_request_id")
+  documentHash      String                 @db.Char(64) @map("document_hash")
+  status            SignatureRequestStatus @default(PENDING)
+  expiresAt         DateTime?              @map("expires_at")
+  completedAt       DateTime?              @map("completed_at")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document          LeaseDocument          @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  participants      SignatureParticipant[]
+
+  @@unique([organizationId, provider, externalRequestId])
+  @@unique([id, organizationId])
+  @@index([organizationId, documentId, status])
+  @@map("signature_requests")
+}
+
+model SignatureParticipant {
+  id              String                     @id @default(uuid()) @db.Uuid
+  organizationId  String                     @db.Uuid @map("organization_id")
+  requestId       String                     @db.Uuid @map("request_id")
+  userId          String                     @db.Uuid @map("user_id")
+  role            UserRole
+  status          SignatureParticipantStatus @default(PENDING)
+  signedAt        DateTime?                  @map("signed_at")
+  evidence        Json?
+  createdAt       DateTime                   @default(now()) @map("created_at")
+  organization    Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request         SignatureRequest           @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user            User                       @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, requestId, userId])
+  @@index([organizationId, userId, status])
+  @@map("signature_participants")
+}
+
+model ChatConversation {
+  id              String                 @id @default(uuid()) @db.Uuid
+  organizationId  String                 @db.Uuid @map("organization_id")
+  userId          String                 @db.Uuid @map("user_id")
+  leaseId         String?                @db.Uuid @map("lease_id")
+  claimId         String?                @db.Uuid @map("claim_id")
+  title           String?                @db.VarChar(160)
+  status          ChatConversationStatus @default(OPEN)
+  handoffRequestedAt DateTime?           @map("handoff_requested_at")
+  handoffResolvedAt DateTime?            @map("handoff_resolved_at")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lease           Lease?                 @relation(fields: [leaseId], references: [id], onDelete: SetNull)
+  claim           Claim?                 @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  messages        ChatMessage[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, userId, updatedAt])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id              String            @id @default(uuid()) @db.Uuid
+  organizationId  String            @db.Uuid @map("organization_id")
+  conversationId  String            @db.Uuid @map("conversation_id")
+  authorUserId    String?           @db.Uuid @map("author_user_id")
+  clientRequestId String?           @db.VarChar(100) @map("client_request_id")
+  role            ChatMessageRole
+  status          ChatMessageStatus @default(COMPLETED)
+  content         String            @db.Text
+  model           String?           @db.VarChar(100)
+  promptVersion   String?           @db.VarChar(40) @map("prompt_version")
+  citations       Json?
+  errorCode       String?           @db.VarChar(80) @map("error_code")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation    ChatConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author          User?             @relation("ChatMessageAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, conversationId, clientRequestId])
+  @@index([organizationId, conversationId, createdAt])
+  @@map("chat_messages")
+}
+
+model RefreshSession {
+  id              String        @id @default(uuid()) @db.Uuid
+  organizationId  String        @db.Uuid @map("organization_id")
+  userId          String        @db.Uuid @map("user_id")
+  tokenHash       String        @db.Text @map("token_hash")
+  familyId        String        @db.Uuid @map("family_id")
+  parentSessionId String?       @db.Uuid @map("parent_session_id")
+  userAgent       String?       @db.VarChar(500) @map("user_agent")
+  ipAddress       String?       @db.VarChar(64) @map("ip_address")
+  expiresAt       DateTime      @map("expires_at")
+  revokedAt       DateTime?     @map("revoked_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId, familyId])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}
+
+model AuditLog {
+  id              BigInt        @id @default(autoincrement())
+  organizationId  String        @db.Uuid @map("organization_id")
+  actorUserId     String?       @db.Uuid @map("actor_user_id")
+  action          String        @db.VarChar(100)
+  entityType      String        @db.VarChar(80) @map("entity_type")
+  entityId        String?       @db.VarChar(100) @map("entity_id")
+  metadata        Json?
+  ipAddress       String?       @db.VarChar(64) @map("ip_address")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor           User?         @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@map("audit_logs")
+}

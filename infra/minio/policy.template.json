@@ -1,0 +1,57 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BucketMetadata",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket",
+        "s3:ListBucketMultipartUploads"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__DOCUMENTS_BUCKET__",
+        "arn:aws:s3:::__MEDIA_BUCKET__",
+        "arn:aws:s3:::__SIGNATURES_BUCKET__"
+      ]
+    },
+    {
+      "Sid": "VersionHistoryRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__DOCUMENTS_BUCKET__",
+        "arn:aws:s3:::__SIGNATURES_BUCKET__"
+      ]
+    },
+    {
+      "Sid": "ObjectReadWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__DOCUMENTS_BUCKET__/*",
+        "arn:aws:s3:::__MEDIA_BUCKET__/*",
+        "arn:aws:s3:::__SIGNATURES_BUCKET__/*"
+      ]
+    },
+    {
+      "Sid": "VersionHistoryObjectRead",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::__DOCUMENTS_BUCKET__/*",
+        "arn:aws:s3:::__SIGNATURES_BUCKET__/*"
+      ]
+    }
+  ]
+}
