@@ -34,7 +34,7 @@
   gap: 10px;
   color: var(--ink-faint);
   font-size: 0.67rem;
-  font-weight: 680;
+  font-weight: 570;
 }
 
 .metric-card__icon {
@@ -91,7 +91,7 @@
   gap: 2px;
   color: var(--brand);
   font-size: 0.64rem;
-  font-weight: 780;
+  font-weight: 610;
 }
 
 .metric-trend--down {
@@ -138,7 +138,7 @@
   color: var(--accent);
   font-family: var(--font-display);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .priority-card h2 {
@@ -147,7 +147,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 3vw, 2.65rem);
-  font-weight: 600;
+  font-weight: 540;
   letter-spacing: -0.04em;
   line-height: 1.08;
 }
@@ -325,7 +325,7 @@
 
 .wellbeing-score strong {
   color: var(--ink-strong);
-  font-size: 1.55rem;
+  font-size: 1.35rem;
   letter-spacing: -0.05em;
 }
 
@@ -373,7 +373,7 @@
   background: transparent;
   cursor: pointer;
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .period-tabs button[aria-pressed="true"] {
@@ -446,7 +446,7 @@
 
 .chart-total > strong {
   color: var(--ink-strong);
-  font-size: 1.45rem;
+  font-size: 1.3rem;
   letter-spacing: -0.04em;
 }
 
@@ -574,7 +574,7 @@
   min-height: 30px;
   color: var(--ink-faint);
   font-size: 0.56rem;
-  font-weight: 750;
+  font-weight: 610;
   letter-spacing: 0.035em;
   text-transform: uppercase;
 }
@@ -774,7 +774,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: clamp(2rem, 3.5vw, 3.1rem);
-  font-weight: 600;
+  font-weight: 540;
   letter-spacing: -0.045em;
   line-height: 1.06;
 }
@@ -840,7 +840,7 @@
   right: 30px;
   color: var(--accent-soft);
   font-family: var(--font-display);
-  font-size: 6rem;
+  font-size: 3rem;
   line-height: 0.8;
 }
 
@@ -852,7 +852,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.55rem;
-  font-weight: 600;
+  font-weight: 540;
   line-height: 1.15;
 }
 
@@ -874,7 +874,7 @@
   border-top: 1px solid var(--line);
   color: var(--brand);
   font-size: 0.68rem;
-  font-weight: 720;
+  font-weight: 600;
 }
 
 .tenant-help-card {
@@ -950,7 +950,7 @@
   margin: 2px 0 0;
   color: var(--ink);
   font-size: 0.69rem;
-  font-weight: 750;
+  font-weight: 610;
 }
 
 .quick-actions {

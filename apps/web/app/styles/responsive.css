@@ -273,7 +273,7 @@
     border-radius: 12px;
     color: var(--ink-faint);
     font-size: 0.49rem;
-    font-weight: 650;
+    font-weight: 570;
   }
 
   .mobile-bottom-nav a.active {
@@ -416,7 +416,7 @@
   }
 
   .hero__lead {
-    font-size: 0.96rem;
+    font-size: 0.9375rem;
   }
 
   .hero__actions {
@@ -582,7 +582,7 @@
   }
 
   .metric-card > strong {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
   }
 
   .command-toolbar .live-indicator {

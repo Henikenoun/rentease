@@ -97,7 +97,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 540;
 }
 
 .property-guidance p,
@@ -242,7 +242,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.08rem;
-  font-weight: 600;
+  font-weight: 540;
 }
 
 .property-card__title p {
@@ -264,7 +264,7 @@
   border-radius: 50%;
   color: var(--brand);
   font-size: 0.59rem;
-  font-weight: 800;
+  font-weight: 610;
 }
 
 .health-score--warning {
@@ -321,7 +321,7 @@
   color: var(--brand);
   background: var(--brand-soft);
   font-size: 0.53rem;
-  font-weight: 800;
+  font-weight: 610;
 }
 
 .property-card__footer button,
@@ -363,7 +363,7 @@
 .add-property-card strong {
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.9375rem;
 }
 
 .add-property-card small {
@@ -395,7 +395,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.65rem);
-  font-weight: 600;
+  font-weight: 540;
   letter-spacing: -0.04em;
   line-height: 1.08;
 }
@@ -429,7 +429,7 @@
   margin: 2px 0 0;
   color: var(--ink);
   font-size: 0.69rem;
-  font-weight: 740;
+  font-weight: 600;
 }
 
 .tenant-property-grid {
@@ -470,7 +470,7 @@
   background: var(--brand-soft);
   cursor: pointer;
   font-size: 0.61rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .property-info-panel > button {
@@ -522,7 +522,7 @@
   gap: 5px;
   color: var(--brand);
   font-size: 0.61rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .collection-panel {
@@ -554,7 +554,7 @@
   background: transparent;
   cursor: pointer;
   font-size: 0.65rem;
-  font-weight: 680;
+  font-weight: 570;
 }
 
 .collection-tabs button[aria-selected="true"] {
@@ -616,7 +616,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.55rem;
-  font-weight: 600;
+  font-weight: 540;
 }
 
 .tenant-lease-card__top p {
@@ -717,7 +717,7 @@
   margin: 3px 0 0;
   color: var(--ink);
   font-size: 0.73rem;
-  font-weight: 760;
+  font-weight: 610;
 }
 
 .tenant-contract-grid {
@@ -786,7 +786,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: 540;
   line-height: 1.15;
 }
 
@@ -805,7 +805,7 @@
   border-top: 1px solid var(--line);
   color: var(--brand);
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .payment-metrics {
@@ -828,7 +828,7 @@
   color: var(--accent);
   background: var(--accent-soft);
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 610;
 }
 
 .payment-chart-panel {
@@ -908,7 +908,7 @@
 
 .payment-ring strong {
   color: var(--ink-strong);
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   line-height: 1;
 }
 
@@ -1010,7 +1010,7 @@
 .claim-card__meta > span:first-child {
   color: var(--ink-faint);
   font-size: 0.56rem;
-  font-weight: 750;
+  font-weight: 610;
 }
 
 .claim-card h2 {
@@ -1050,7 +1050,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.7rem;
-  font-weight: 600;
+  font-weight: 540;
 }
 
 .tenant-claim-hero > div:first-child p {
@@ -1239,7 +1239,7 @@
   display: inline-flex;
   gap: 0.35rem;
   align-items: center;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ai-review-panel blockquote {

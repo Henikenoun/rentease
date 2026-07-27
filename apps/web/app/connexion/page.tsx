@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, Building2, History, Layers3, ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { ThemeSwitch } from "@/components/preferences/theme-switch";
 import { Brand } from "@/components/ui/brand";
@@ -10,6 +11,15 @@ export const metadata: Metadata = {
   description: "Retrouvez votre espace RentEase.",
 };
 
+/** Décor uniquement : nombre de lots par niveau, du bas vers le haut. */
+const AMBIENT_FLOORS = [4, 3, 4, 2];
+
+const PROOF_POINTS = [
+  { icon: Building2, label: "Accès par organisation" },
+  { icon: ShieldCheck, label: "Session privée" },
+  { icon: History, label: "Historique tracé" },
+];
+
 export default function LoginPage() {
   return (
     <main className="auth-page" id="contenu-principal">
@@ -18,53 +28,60 @@ export default function LoginPage() {
           <Brand />
           <ThemeSwitch compact />
         </div>
+
+        <div className="auth-story__stage" aria-hidden="true">
+          <div className="auth-tower">
+            {AMBIENT_FLOORS.map((units, level) => (
+              <span
+                className="auth-tower__floor"
+                key={level}
+                style={{ "--floor-index": level } as CSSProperties}
+              >
+                {Array.from({ length: units }, (_, unit) => (
+                  <i key={unit} />
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+
         <div className="auth-story__content">
           <span className="auth-story__eyebrow">
-            <Sparkles size={15} aria-hidden="true" />
-            Votre espace personnel
+            <Layers3 size={14} aria-hidden="true" />
+            Votre portefeuille, au repos
           </span>
-          <h1 id="auth-story-title">Retrouvez ce qui compte, sans chercher.</h1>
+          <h1 id="auth-story-title">Chaque porte retrouve son dossier.</h1>
           <p>
-            Vos décisions, documents et échanges restent organisés autour de ce qui compte
-            vraiment : une relation locative sereine.
+            Contrats, échéances et interventions vous attendent, rangés exactement là où vous
+            les avez laissés.
           </p>
-          <ul>
-            <li>
-              <Check size={16} aria-hidden="true" />
-              Vision partagée et toujours à jour
-            </li>
-            <li>
-              <Check size={16} aria-hidden="true" />
-              Un assistant qui vous guide pas à pas
-            </li>
-            <li>
-              <Check size={16} aria-hidden="true" />
-              Vos informations restent privées dans votre espace
-            </li>
-          </ul>
         </div>
-        <div className="auth-story__quote">
-          <span>“</span>
-          <p>Une bonne gestion explique chaque étape et laisse chacun avancer sereinement.</p>
-        </div>
+
+        <ul className="auth-story__proof">
+          {PROOF_POINTS.map(({ icon: Icon, label }) => (
+            <li key={label}>
+              <Icon size={14} aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
       </section>
+
       <section className="auth-form-side">
         <div className="auth-form-wrap">
           <Link className="auth-back" href="/">
-            <ArrowLeft size={16} aria-hidden="true" />
+            <ArrowLeft size={15} aria-hidden="true" />
             Retour à l’accueil
           </Link>
           <div className="auth-form-heading">
-            <span className="auth-form-heading__icon">
-              <ShieldCheck size={21} aria-hidden="true" />
-            </span>
-            <h2>Heureux de vous revoir.</h2>
-            <p>Connectez-vous pour reprendre votre activité.</p>
+            <h2>Reprenez où vous en étiez.</h2>
+            <p>Indiquez votre espace, puis vos identifiants.</p>
           </div>
           <LoginForm />
           <p className="auth-legal">
-            En continuant, vous acceptez les conditions d’utilisation et la politique de
-            confidentialité de RentEase.
+            En continuant, vous acceptez les{" "}
+            <Link href="/confidentialite">conditions et la politique de confidentialité</Link> de
+            RentEase.
           </p>
         </div>
       </section>

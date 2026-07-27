@@ -11,7 +11,6 @@ export function MarketingHeader() {
         <nav className="marketing-nav" aria-label="Navigation principale">
           <a href="#gestion">La plateforme</a>
           <a href="#parcours">Le suivi</a>
-          <a href="#assistant">L’assistant</a>
         </nav>
         <div className="marketing-header__actions">
           <ThemeSwitch compact />

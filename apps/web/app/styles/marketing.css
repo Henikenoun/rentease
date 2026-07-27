@@ -25,7 +25,7 @@
   margin-left: auto;
   color: var(--ink-soft);
   font-size: 0.82rem;
-  font-weight: 650;
+  font-weight: 570;
 }
 
 .marketing-nav a {
@@ -106,7 +106,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: clamp(3.25rem, 6.2vw, 5.65rem);
-  font-weight: 600;
+  font-weight: 540;
   letter-spacing: -0.062em;
   line-height: 0.93;
 }
@@ -123,7 +123,7 @@
   max-width: 575px;
   margin: 26px 0 29px;
   color: var(--ink-soft);
-  font-size: 1.08rem;
+  font-size: 0.9375rem;
   line-height: 1.75;
 }
 
@@ -142,7 +142,7 @@
   margin: 25px 0 0;
   color: var(--ink-faint);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 540;
   list-style: none;
 }
 
@@ -182,7 +182,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hero-product__topbar > .badge {
@@ -234,7 +234,7 @@
   color: var(--ink-strong);
   font-family: var(--font-display);
   font-size: 1.55rem;
-  font-weight: 600;
+  font-weight: 540;
   letter-spacing: -0.03em;
 }
 
@@ -291,13 +291,13 @@
   display: block;
   margin: 9px 0 1px;
   color: var(--ink-strong);
-  font-size: 1.45rem;
+  font-size: 0.9375rem;
   letter-spacing: -0.04em;
 }
 
 .hero-product__metrics small.positive {
   color: var(--brand);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .next-action {
@@ -330,7 +330,7 @@
 .next-action small {
   color: var(--accent);
   font-size: 0.59rem;
-  font-weight: 750;
+  font-weight: 610;
   text-transform: uppercase;
 }
 
@@ -411,7 +411,7 @@
 .hero-product__activity .amount {
   color: var(--brand);
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 610;
 }
 
 .hero-product__float {
@@ -477,7 +477,7 @@
   gap: clamp(25px, 5vw, 70px);
   color: var(--ink-faint);
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 610;
   letter-spacing: 0.12em;
 }
 
@@ -518,7 +518,7 @@
   display: inline-block;
   margin-bottom: 26px;
   font-size: 0.65rem;
-  font-weight: 800;
+  font-weight: 610;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -591,7 +591,7 @@
   margin-bottom: 16px;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: 0.9375rem;
   line-height: 1.1;
 }
 
@@ -610,7 +610,7 @@
   border-top: 1px solid var(--line);
   color: var(--brand);
   font-size: 0.72rem;
-  font-weight: 750;
+  font-weight: 610;
 }
 
 .transform-arrow {
@@ -723,7 +723,7 @@
   border-top: 1px solid var(--line);
   color: var(--brand);
   font-size: 0.7rem;
-  font-weight: 750;
+  font-weight: 610;
 }
 
 .ai-section {
@@ -958,7 +958,7 @@
   align-items: center;
   color: var(--ink-soft);
   font-size: 0.73rem;
-  font-weight: 650;
+  font-weight: 570;
 }
 
 .marketing-footer__legal {
