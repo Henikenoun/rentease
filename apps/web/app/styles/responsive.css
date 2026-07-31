@@ -105,12 +105,8 @@
     align-items: flex-start;
   }
 
-  .sidebar {
-    width: 230px;
-  }
-
-  .app-main {
-    margin-left: 230px;
+  .app-shell {
+    --sidebar-width: 208px;
   }
 
   .topbar-profile > div {
@@ -205,8 +201,18 @@
     margin-bottom: 42px;
   }
 
+  /* En dessous de ce point, la barre latérale sort de la grille et redevient
+     un tiroir superposé. */
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .sidebar {
+    position: fixed;
     z-index: 150;
+    top: 0;
+    bottom: 0;
+    left: 0;
     width: min(310px, 88vw);
     box-shadow: var(--shadow-lg);
     transform: translateX(-105%);
@@ -412,7 +418,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(3.05rem, 15vw, 4.4rem);
+    font-size: 20px;
   }
 
   .hero__lead {
@@ -475,7 +481,7 @@
   .section-heading h2,
   .ai-section h2,
   .confidence-panel h2 {
-    font-size: 2.35rem;
+    font-size: 20px;
   }
 
   .capability-grid,

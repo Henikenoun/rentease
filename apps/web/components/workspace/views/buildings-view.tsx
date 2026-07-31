@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { PropertyMediaVisual } from "@/components/properties/property-media-visual";
 import { Badge } from "@/components/ui/badge";
 import { MetricCard } from "@/components/workspace/metric-card";
@@ -44,9 +43,7 @@ export function BuildingsView() {
     return (
       <div className="workspace-view">
         <PageHeader
-          eyebrow="Portefeuille"
-          title="Immeubles & étages"
-          description="Vos adresses et leurs logements, organisés sans perdre le fil."
+          title="Immeubles"
         />
         <ResourceState
           status={resource.status}
@@ -67,8 +64,7 @@ export function BuildingsView() {
   return (
     <div className="workspace-view">
       <PageHeader
-        eyebrow="Portefeuille"
-        title="Vos immeubles, étage par étage."
+        title="Immeubles"
         description={`${groups.length} adresse${groups.length > 1 ? "s" : ""} · ${unitCount} logement${unitCount > 1 ? "s" : ""} suivi${unitCount > 1 ? "s" : ""}.`}
         actions={
           <Link className="button button--primary" href="/espace/biens?creation=1">
@@ -77,13 +73,7 @@ export function BuildingsView() {
         }
       />
 
-      <ContextualGuide
-        title="Pourquoi regrouper par immeuble ?"
-        action={{ label: "Voir tous les logements", href: "/espace/biens" }}
-      >
-        Vous repérez immédiatement les étages, les logements disponibles et les interventions à
-        coordonner à la même adresse.
-      </ContextualGuide>
+      
 
       {groups.length === 0 ? (
         <ResourceEmpty
@@ -99,7 +89,6 @@ export function BuildingsView() {
               value={String(unitCount)}
               trend={`${occupied} occupé${occupied > 1 ? "s" : ""}`}
               trendDirection="neutral"
-              detail={`${unitCount - occupied} autre${unitCount - occupied > 1 ? "s" : ""} statut${unitCount - occupied > 1 ? "s" : ""}`}
               icon={<Building2 size={20} />}
             />
             <MetricCard
@@ -107,7 +96,6 @@ export function BuildingsView() {
               value={formatCurrency(potential, currency)}
               trend="tous les logements"
               trendDirection="neutral"
-              detail="hors charges"
               icon={<CircleDollarSign size={20} />}
               tone="blue"
             />
@@ -116,7 +104,6 @@ export function BuildingsView() {
               value={String(maintenance)}
               trend={maintenance > 0 ? "en maintenance" : "aucun blocage"}
               trendDirection="neutral"
-              detail="dans le portefeuille"
               icon={maintenance > 0 ? <Wrench size={20} /> : <CheckCircle2 size={20} />}
               tone={maintenance > 0 ? "coral" : "sage"}
             />

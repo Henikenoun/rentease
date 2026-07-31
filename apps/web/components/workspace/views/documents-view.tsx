@@ -3,7 +3,6 @@
 import { FileCheck2, FileClock, FolderLock, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DocumentVault } from "@/components/documents/document-vault";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { Panel } from "@/components/ui/panel";
 import { MetricCard } from "@/components/workspace/metric-card";
 import { PageHeader } from "@/components/workspace/page-header";
@@ -54,9 +53,7 @@ export function DocumentsView() {
     return (
       <div className="workspace-view">
         <PageHeader
-          eyebrow="Documents"
-          title={isTenant ? "Mon coffre" : "Coffre documentaire"}
-          description="Ouverture de vos documents."
+          title="Documents"
         />
         <ResourceState
           status="loading"
@@ -82,8 +79,7 @@ export function DocumentsView() {
   return (
     <div className="workspace-view">
       <PageHeader
-        eyebrow="Documents"
-        title={isTenant ? "Vos documents, toujours disponibles." : "Un coffre clair et versionné."}
+        title="Documents"
         description={
           isTenant
             ? "Contrats, quittances et justificatifs réunis dans votre espace."
@@ -91,10 +87,7 @@ export function DocumentsView() {
         }
       />
 
-      <ContextualGuide title="Chaque document garde son histoire">
-        Les versions, consultations et accusés de réception sont rattachés au bon contrat et
-        restent consultables selon votre rôle.
-      </ContextualGuide>
+      
 
       {!isTenant && documents.length > 0 && (
         <div className="document-kpis">
@@ -103,7 +96,6 @@ export function DocumentsView() {
             value={String(documents.length)}
             trend={`${versions} version${versions > 1 ? "s" : ""}`}
             trendDirection="neutral"
-            detail="dans le coffre"
             icon={<FolderLock size={19} />}
           />
           <MetricCard
@@ -111,7 +103,6 @@ export function DocumentsView() {
             value={String(pending)}
             trend="accusés attendus"
             trendDirection="neutral"
-            detail="à suivre"
             icon={<FileClock size={19} />}
             tone="amber"
           />
@@ -120,7 +111,6 @@ export function DocumentsView() {
             value={String(acknowledged)}
             trend="preuves conservées"
             trendDirection="neutral"
-            detail="versions terminées"
             icon={<FileCheck2 size={19} />}
             tone="blue"
           />

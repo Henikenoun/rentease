@@ -1,28 +1,35 @@
+/* L'espace authentifié tient dans le viewport : le shell est sorti du flux du
+   document, donc le corps de page ne grandit jamais et aucun défilement
+   externe n'apparaît. Landing et connexion, qui ne montent pas ce shell,
+   conservent leur défilement normal. */
 .app-shell {
-  min-height: 100vh;
+  position: fixed;
+  display: grid;
+  height: 100dvh;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  inset: 0;
+  overflow: hidden;
   background: var(--canvas-soft);
 }
 
+/* Colonne de la grille sur desktop : sa largeur vient de --sidebar-width, pas
+   d'un positionnement fixe. Elle ne redevient un tiroir superposé qu'en
+   dessous du point de rupture mobile. */
 .sidebar {
-  position: fixed;
   z-index: 100;
-  top: 0;
-  bottom: 0;
-  left: 0;
   display: flex;
-  width: 250px;
+  min-height: 0;
   flex-direction: column;
-  padding: 22px 15px 18px;
+  padding: var(--space-3) var(--space-3) var(--space-2);
   border-right: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface-solid) 94%, transparent);
-  backdrop-filter: blur(20px);
 }
 
 .sidebar__brand-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 7px 22px;
+  padding: 0 var(--space-1) var(--space-3);
 }
 
 .sidebar__close {
@@ -56,7 +63,7 @@
   border-radius: 10px;
   color: var(--ink-on-brand);
   background: var(--brand);
-  font-size: 0.66rem;
+  font-size: var(--text-meta);
   font-weight: 610;
 }
 
@@ -67,14 +74,14 @@
 
 .portfolio-select small {
   color: var(--ink-faint);
-  font-size: 0.55rem;
+  font-size: var(--text-meta);
 }
 
 .portfolio-select strong {
   max-width: 135px;
   overflow: hidden;
   color: var(--ink);
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -89,14 +96,14 @@
   flex: 1;
   flex-direction: column;
   gap: 3px;
-  padding-top: 23px;
+  padding-top: var(--space-3);
   overflow-y: auto;
 }
 
 .sidebar__section-label {
   padding: 0 10px 7px;
   color: var(--ink-faint);
-  font-size: 0.58rem;
+  font-size: var(--text-meta);
   font-weight: 610;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -118,7 +125,7 @@
   color: var(--ink-faint);
   background: transparent;
   cursor: pointer;
-  font-size: 0.76rem;
+  font-size: var(--text-body-sm);
   font-weight: 570;
   text-align: left;
   transition:
@@ -155,7 +162,7 @@
   border-radius: 50%;
   color: var(--ink-on-brand);
   background: var(--accent);
-  font-size: 0.59rem;
+  font-size: var(--text-meta);
   font-style: normal;
   font-weight: 610;
 }
@@ -179,28 +186,32 @@
   justify-content: space-between;
   padding: 10px 8px 0;
   color: var(--ink-faint);
-  font-size: 0.65rem;
+  font-size: var(--text-meta);
   font-weight: 570;
 }
 
+/* La rangée haute se dimensionne sur son contenu : une hauteur figée tronquait
+   le titre de page dès que la barre dépassait la valeur du token. Seule la
+   seconde rangée est contrainte, et c'est elle qui défile — `min-height: 0`
+   autorise l'enfant à rétrécir, sans quoi la grille déborderait. */
 .app-main {
-  min-height: 100vh;
-  margin-left: 250px;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
 }
 
 .topbar {
-  position: sticky;
   z-index: 40;
-  top: 0;
   display: flex;
-  min-height: 72px;
+  min-height: var(--topbar-height);
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
-  padding: 0 clamp(20px, 3.5vw, 50px);
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--canvas-soft) 86%, transparent);
-  backdrop-filter: blur(20px);
 }
 
 .topbar__start {
@@ -216,12 +227,12 @@
 
 .topbar__start small {
   color: var(--ink-faint);
-  font-size: 0.56rem;
+  font-size: var(--text-meta);
 }
 
 .topbar__start strong {
   color: var(--ink-strong);
-  font-size: 0.76rem;
+  font-size: var(--text-body-sm);
 }
 
 .topbar__actions {
@@ -265,7 +276,7 @@
   color: var(--ink-faint);
   background: var(--surface-solid);
   cursor: pointer;
-  font-size: 0.68rem;
+  font-size: var(--text-meta);
 }
 
 .topbar-search kbd {
@@ -276,7 +287,7 @@
   color: var(--ink-faint);
   background: var(--surface-muted);
   font-family: inherit;
-  font-size: 0.57rem;
+  font-size: var(--text-meta);
 }
 
 .notification-button > span {
@@ -304,18 +315,28 @@
 
 .topbar-profile strong {
   color: var(--ink);
-  font-size: 0.7rem;
+  font-size: var(--text-label);
 }
 
 .topbar-profile small {
   color: var(--ink-faint);
-  font-size: 0.59rem;
+  font-size: var(--text-meta);
 }
 
+/* Seul conteneur autorisé à défiler dans l'espace authentifié.
+   Le retrait bas réserve la place du lanceur d'assistant, qui flotte en
+   position fixe : sans lui, il recouvrirait la pagination des tableaux. */
 .workspace-content {
-  width: min(100%, 1500px);
-  padding: 35px clamp(20px, 3.5vw, 50px) 70px;
-  margin: 0 auto;
+  --assistant-clearance: 56px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4) var(--space-6)
+    calc(var(--space-6) + var(--assistant-clearance));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mobile-bottom-nav,
@@ -327,15 +348,15 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 35px;
-  margin-bottom: 28px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .page-header__eyebrow {
   display: block;
   margin-bottom: 6px;
   color: var(--ink-faint);
-  font-size: 0.64rem;
+  font-size: var(--text-meta);
   font-weight: 610;
   letter-spacing: 0.045em;
   text-transform: capitalize;
@@ -345,7 +366,7 @@
   margin: 0;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 3rem);
+  font-size: 20px;
   font-weight: 540;
   letter-spacing: -0.045em;
   line-height: 1.05;
@@ -373,7 +394,7 @@
 
 .panel-heading span {
   color: var(--ink-faint);
-  font-size: 0.6rem;
+  font-size: var(--text-meta);
   font-weight: 610;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -383,7 +404,7 @@
   margin: 3px 0 0;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.28rem;
+  font-size: 20px;
   font-weight: 540;
   letter-spacing: -0.025em;
 }
@@ -397,7 +418,7 @@
   color: var(--brand);
   background: transparent;
   cursor: pointer;
-  font-size: 0.68rem;
+  font-size: var(--text-meta);
   font-weight: 610;
 }
 
@@ -440,7 +461,7 @@
   border-radius: 99px;
   color: var(--brand);
   background: var(--brand-soft);
-  font-size: 0.61rem;
+  font-size: var(--text-meta);
   font-weight: 610;
 }
 
@@ -564,5 +585,5 @@
 .resource-error p {
   margin: 3px 0 0;
   color: var(--ink-faint);
-  font-size: 0.64rem;
+  font-size: var(--text-meta);
 }

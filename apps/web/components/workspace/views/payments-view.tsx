@@ -6,7 +6,6 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { paymentFromApi } from "@/lib/domain-adapters";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 import { useAuth } from "@/providers/auth-provider";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import { MetricCard } from "@/components/workspace/metric-card";
@@ -46,9 +45,7 @@ export function PaymentsView() {
     return (
       <div className="workspace-view">
         <PageHeader
-          eyebrow="Trésorerie"
-          title={isTenant ? "Mes paiements" : "Paiements & encaissements"}
-          description="Ouverture des échéances et encaissements."
+          title="Paiements"
         />
         <ResourceState
           status={resource.status}
@@ -70,16 +67,9 @@ export function PaymentsView() {
     return (
       <div className="workspace-view">
         <PageHeader
-          eyebrow="Mes paiements"
-          title="Vos échéances et paiements."
-          description="Les opérations enregistrées pour vos contrats."
+          title="Paiements"
         />
-        <ContextualGuide
-          title="Chaque montant reste relié au contrat"
-          action={{ label: "Voir mes documents", href: "/espace/documents" }}
-        >
-          Consultez l’échéance, la date de règlement et les justificatifs depuis le même espace.
-        </ContextualGuide>
+        
         {allPayments.length === 0 ? (
           <ResourceEmpty
             title="Aucun paiement enregistré"
@@ -182,14 +172,10 @@ export function PaymentsView() {
   return (
     <div className="workspace-view">
       <PageHeader
-        eyebrow="Trésorerie"
-        title="Les encaissements, sans rapprochement à l’aveugle."
+        title="Paiements"
         description={`${total} paiement${total > 1 ? "s" : ""} enregistré${total > 1 ? "s" : ""} · ${pendingCount} en attente · ${failedCount} échoué${failedCount > 1 ? "s" : ""}.`}
       />
-      <ContextualGuide title="Commencez par les exceptions">
-        Les paiements échoués et les échéances dépassées sont mis en avant avant l’historique
-        complet.
-      </ContextualGuide>
+      
       {allPayments.length === 0 ? (
         <ResourceEmpty
           title="Aucun paiement enregistré"
@@ -203,7 +189,6 @@ export function PaymentsView() {
               value={String(allPayments.length)}
               trend={`${total} au total`}
               trendDirection="neutral"
-              detail="jusqu’à 100 affichés"
               icon={<CircleDollarSign size={18} />}
             />
             <MetricCard
@@ -211,7 +196,6 @@ export function PaymentsView() {
               value={String(paidCount)}
               trend="statut payé"
               trendDirection="neutral"
-              detail="dans la liste chargée"
               icon={<CheckCircle2 size={18} />}
             />
             <MetricCard
@@ -219,7 +203,6 @@ export function PaymentsView() {
               value={String(pendingCount + failedCount)}
               trend={`${failedCount} échoué${failedCount > 1 ? "s" : ""}`}
               trendDirection="neutral"
-              detail="dans la liste chargée"
               icon={<AlertTriangle size={18} />}
               tone="coral"
             />

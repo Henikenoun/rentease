@@ -394,7 +394,7 @@
   margin: 15px 0 7px;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3vw, 2.65rem);
+  font-size: 20px;
   font-weight: 540;
   letter-spacing: -0.04em;
   line-height: 1.08;
@@ -615,7 +615,7 @@
   margin: 9px 0 4px;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 20px;
   font-weight: 540;
 }
 
@@ -785,7 +785,7 @@
   margin: 14px 0 7px;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 20px;
   font-weight: 540;
   line-height: 1.15;
 }
@@ -862,7 +862,7 @@
   display: block;
   margin-top: 2px;
   color: var(--ink-strong);
-  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-size: 20px;
   letter-spacing: -0.055em;
   line-height: 1;
 }
@@ -1049,7 +1049,7 @@
   margin: 11px 0 4px;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 20px;
   font-weight: 540;
 }
 

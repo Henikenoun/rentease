@@ -342,7 +342,7 @@ export function AssistantChat() {
     <div className="workspace-view assistant-page">
       <PageHeader
         eyebrow="Assistant RentEase"
-        title={isTenant ? "Expliquez, vérifiez, puis confirmez." : "Posez votre question simplement."}
+        title="Assistant"
         description={
           isTenant
             ? "L’assistant vous guide sans envoyer une demande à votre place."

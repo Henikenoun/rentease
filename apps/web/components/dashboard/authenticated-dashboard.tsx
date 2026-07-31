@@ -133,9 +133,7 @@ export function AuthenticatedManagerDashboard({
               : `${collectionRate.toLocaleString("fr-FR")} % attendu`
           }
           trendDirection="neutral"
-          detail={
-            expected > 0 ? `sur ${formatCurrency(expected, summary.currency)}` : "paiements confirmés"
-          }
+
           icon={<CircleDollarSign size={20} />}
         />
         <MetricCard
@@ -143,7 +141,6 @@ export function AuthenticatedManagerDashboard({
           value={`${summary.occupancyRate.toLocaleString("fr-FR")} %`}
           trend={`${summary.liveLeases} contrat${summary.liveLeases > 1 ? "s" : ""} en cours`}
           trendDirection="neutral"
-          detail={`${activePropertyCount} logements suivis`}
           icon={<Home size={20} />}
           tone="blue"
         />
@@ -156,11 +153,7 @@ export function AuthenticatedManagerDashboard({
               : "aucune urgence"
           }
           trendDirection="neutral"
-          detail={
-            summary.claims.slaBreaches
-              ? `${summary.claims.slaBreaches} délai${summary.claims.slaBreaches > 1 ? "s" : ""} dépassé${summary.claims.slaBreaches > 1 ? "s" : ""}`
-              : "suivi à jour"
-          }
+
           icon={<Wrench size={20} />}
           tone="coral"
         />
@@ -173,7 +166,6 @@ export function AuthenticatedManagerDashboard({
               : "à rapprocher"
           }
           trendDirection="neutral"
-          detail="paiements en attente"
           icon={<Clock3 size={20} />}
           tone="amber"
         />
@@ -316,7 +308,6 @@ export function AuthenticatedTenantDashboard({
   const leaseEnd = lease.endsAt ? new Date(lease.endsAt) : null;
   const daysRemaining = leaseEnd ? daysBetween(new Date(), leaseEnd) : null;
   const nextPaymentDays = nextPayment ? daysBetween(new Date(), new Date(nextPayment.dueAt)) : null;
-  const currency = nextPayment?.currency ?? lease.currency;
   const needsAttention =
     (nextPaymentDays !== null && nextPaymentDays < 0) || summary.claims.open > 0;
 
@@ -369,7 +360,6 @@ export function AuthenticatedTenantDashboard({
           value={formatCurrency(Number(lease.monthlyRent), lease.currency)}
           trend={lease.property.reference}
           trendDirection="neutral"
-          detail="hors autres frais"
           icon={<CircleDollarSign size={20} />}
         />
         <MetricCard
@@ -387,7 +377,6 @@ export function AuthenticatedTenantDashboard({
                 : "échéance passée"
           }
           trendDirection="neutral"
-          detail="consultez votre contrat"
           icon={<FileText size={20} />}
           tone="blue"
         />
@@ -402,11 +391,7 @@ export function AuthenticatedTenantDashboard({
                 : `${Math.abs(nextPaymentDays)} jours de retard`
           }
           trendDirection="neutral"
-          detail={
-            summary.payments.pendingCount > 0
-              ? formatCurrency(Number(summary.payments.pendingTotal), currency)
-              : "vous êtes à jour"
-          }
+
           icon={<WalletCards size={20} />}
           tone="amber"
         />
@@ -415,7 +400,6 @@ export function AuthenticatedTenantDashboard({
           value={String(summary.claims.open)}
           trend={summary.claims.open > 0 ? "suivi en cours" : "aucune demande"}
           trendDirection="neutral"
-          detail="pour votre logement"
           icon={<MessageSquareWarning size={20} />}
           tone="coral"
         />

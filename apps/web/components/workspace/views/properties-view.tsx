@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { PropertyMediaVisual } from "@/components/properties/property-media-visual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -87,9 +86,7 @@ export function PropertiesView() {
     return (
       <div className="workspace-view">
         <PageHeader
-          eyebrow={isTenant ? "Votre location" : "Portefeuille"}
-          title={isTenant ? "Mon logement" : "Tous les logements"}
-          description="Ouverture des informations de votre espace."
+          title={isTenant ? "Mon logement" : "Logements"}
         />
         <ResourceState
           status={resource.status}
@@ -106,7 +103,6 @@ export function PropertiesView() {
     return (
       <div className="workspace-view">
         <PageHeader
-          eyebrow="Mon logement"
           title={currentProperty?.name ?? "Votre logement"}
           description="Adresse, caractéristiques, contrat et demandes au même endroit."
           actions={
@@ -117,13 +113,7 @@ export function PropertiesView() {
             ) : undefined
           }
         />
-        <ContextualGuide
-          title="Besoin d’une information ?"
-          action={{ label: "Voir mon contrat", href: "/espace/contrats" }}
-        >
-          Ouvrez la fiche du logement pour retrouver les détails utiles et l’historique partagé
-          avec votre gestionnaire.
-        </ContextualGuide>
+        
         {!currentProperty ? (
           <ResourceEmpty
             title="Aucun logement rattaché"
@@ -189,8 +179,7 @@ export function PropertiesView() {
   return (
     <div className="workspace-view">
       <PageHeader
-        eyebrow="Portefeuille"
-        title="Tous vos logements."
+        title="Logements"
         description={`${total} logement${total > 1 ? "s" : ""} · ${available} disponible${available > 1 ? "s" : ""} · ${maintenance} en maintenance.`}
         actions={
           <Button icon={<Plus size={16} />} onClick={() => setShowCreateForm(true)}>
@@ -199,13 +188,7 @@ export function PropertiesView() {
         }
       />
 
-      <ContextualGuide
-        title="Vous gérez plusieurs logements à la même adresse ?"
-        action={{ label: "Explorer par immeuble", href: "/espace/immeubles" }}
-      >
-        La vue immeubles les regroupe automatiquement par bâtiment et étage pour faciliter les
-        interventions.
-      </ContextualGuide>
+      
 
       {showCreateForm && (
         <PropertyCreateForm

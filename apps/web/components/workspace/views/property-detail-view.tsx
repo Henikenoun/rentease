@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { PropertyGallery } from "@/components/properties/property-gallery";
 import { PropertyMediaManager } from "@/components/properties/property-media-manager";
 import { Badge } from "@/components/ui/badge";
@@ -307,12 +306,7 @@ export function PropertyDetailView({ propertyId }: { propertyId: string }) {
         </Panel>
       )}
 
-      <ContextualGuide
-        title="Une information manque ?"
-        action={{ label: "Ouvrir l’assistant", href: "/espace/assistant" }}
-      >
-        L’assistant peut vous guider vers la bonne fiche ou préparer une demande à confirmer.
-      </ContextualGuide>
+      
     </div>
   );
 }

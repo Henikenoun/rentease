@@ -17,7 +17,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ContractPreview } from "@/components/documents/contract-preview";
 import { DocumentVault } from "@/components/documents/document-vault";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
@@ -250,10 +249,7 @@ export function ContractDetailView({ leaseId }: { leaseId: string }) {
         </Panel>
       </div>
 
-      <ContextualGuide title="Chaque version reste identifiable">
-        Une fois envoyée pour validation, la version du PDF reste inchangée. Toute correction
-        crée une nouvelle version et un nouvel historique.
-      </ContextualGuide>
+      
 
       <nav className="detail-tabs" aria-label="Sections du contrat">
         {[

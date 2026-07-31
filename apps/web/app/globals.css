@@ -9,3 +9,5 @@
 @import "./styles/responsive.css";
 @import "./styles/product.css";
 @import "./styles/landing.css";
+/* Chargé en dernier : le système de tables prime sur les anciennes listes. */
+@import "./styles/data-table.css";

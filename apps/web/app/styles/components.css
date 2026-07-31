@@ -70,16 +70,20 @@
   color: var(--accent);
 }
 
+/* Gabarit compact. Le plus petit palier reste à 32px de haut, donc au-dessus
+   du minimum de 24px exigé pour une cible tactile (WCAG 2.5.8). */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 44px;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 13px;
+  border-radius: 11px;
   cursor: pointer;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 570;
   letter-spacing: -0.01em;
   line-height: 1;
   transition:
@@ -99,22 +103,23 @@
 }
 
 .button--sm {
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 11px;
-  font-size: 0.84rem;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 0.74rem;
 }
 
 .button--md {
-  padding: 0 18px;
-  font-size: 0.9rem;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.82rem;
 }
 
 .button--lg {
-  min-height: 52px;
-  padding: 0 23px;
-  border-radius: 15px;
-  font-size: 0.9375rem;
+  min-height: 44px;
+  padding: 0 19px;
+  border-radius: 13px;
+  font-size: 0.86rem;
 }
 
 .button--primary {
@@ -166,8 +171,8 @@
   align-items: center;
   gap: 5px;
   color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 570;
 }
 
 .text-link:hover {
@@ -351,8 +356,8 @@
 .field textarea,
 .field select {
   width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
+  min-height: 42px;
+  padding: 0 13px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   outline: none;

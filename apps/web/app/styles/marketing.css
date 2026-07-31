@@ -105,7 +105,7 @@
   margin: 0;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: clamp(3.25rem, 6.2vw, 5.65rem);
+  font-size: 20px;
   font-weight: 540;
   letter-spacing: -0.062em;
   line-height: 0.93;
@@ -233,7 +233,7 @@
   margin: 3px 0 0;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 20px;
   font-weight: 540;
   letter-spacing: -0.03em;
 }
@@ -703,7 +703,7 @@
   margin: 22px 0 9px;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 20px;
 }
 
 .capability-card p {

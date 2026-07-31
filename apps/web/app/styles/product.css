@@ -15,35 +15,35 @@ body {
 .panel-heading span,
 .page-header__eyebrow,
 .preference-control__label {
-  font-size: 0.75rem;
+  font-size: var(--text-meta);
 }
 
 .panel-heading h2 {
   font-family: var(--font-sans);
-  font-size: 1.18rem;
+  font-size: var(--text-section);
   font-weight: 610;
   letter-spacing: -0.025em;
 }
 
 .page-header {
   align-items: center;
-  margin-bottom: 26px;
+  margin-bottom: var(--space-4);
 }
 
 .page-header h1 {
   max-width: 900px;
   font-family: var(--font-sans);
-  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-size: 20px;
   font-weight: 610;
   letter-spacing: -0.05em;
 }
 
 .page-header p {
-  max-width: 760px;
-  margin-top: 10px;
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  max-width: 640px;
+  margin-top: var(--space-1);
+  color: var(--ink-faint);
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
 }
 
 .badge {
@@ -117,9 +117,9 @@ body {
 
 /* Workspace shell */
 
+/* Habillage uniquement : la géométrie du shell appartient à shell.css, qui
+   seul décide de la largeur des colonnes et du gabarit 100dvh. */
 .sidebar {
-  width: 272px;
-  padding: 22px 16px 18px;
   background:
     linear-gradient(
       180deg,
@@ -128,17 +128,9 @@ body {
     );
 }
 
-.app-main {
-  margin-left: 272px;
-}
-
-.workspace-content {
-  padding-top: 38px;
-}
-
 .portfolio-select {
-  min-height: 58px;
-  padding: 11px 12px;
+  min-height: 0;
+  padding: var(--space-2);
   cursor: default;
 }
 
@@ -172,7 +164,7 @@ body {
 }
 
 .sidebar-link {
-  min-height: 45px;
+  min-height: 40px;
   padding-inline: 12px;
   border-radius: 12px;
   font-size: 0.84rem;
@@ -311,7 +303,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: 44px;
   padding-inline: 15px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
@@ -705,7 +697,7 @@ body {
   margin: 0;
   color: var(--ink-strong);
   font-family: var(--font-sans);
-  font-size: 1.65rem;
+  font-size: 20px;
   letter-spacing: -0.04em;
 }
 
@@ -731,9 +723,9 @@ body {
   bottom: 24px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 58px;
-  padding: 8px 16px 8px 8px;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
   border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line));
   border-radius: 19px;
   color: var(--ink-on-brand);
@@ -747,29 +739,6 @@ body {
 .assistant-launcher:hover {
   box-shadow: 0 20px 48px color-mix(in srgb, var(--brand) 42%, transparent);
   transform: translateY(-3px);
-}
-
-.assistant-launcher__pulse {
-  position: absolute;
-  inset: -5px;
-  border: 1px solid color-mix(in srgb, var(--brand) 42%, transparent);
-  border-radius: 23px;
-  animation: assistant-ring 2.8s ease-out infinite;
-}
-
-@keyframes assistant-ring {
-  0%,
-  45% {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  55% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.12);
-  }
 }
 
 .assistant-launcher__icon {
@@ -790,18 +759,9 @@ body {
   color: var(--accent);
 }
 
-.assistant-launcher__copy strong,
-.assistant-launcher__copy small {
-  display: block;
-}
-
 .assistant-launcher__copy strong {
-  font-size: 0.79rem;
-}
-
-.assistant-launcher__copy small {
-  color: color-mix(in srgb, var(--ink-on-brand) 75%, transparent);
-  font-size: 0.7rem;
+  display: block;
+  font-size: var(--text-body-sm);
 }
 
 /* Dashboard */
@@ -890,7 +850,7 @@ body {
   max-width: 760px;
   margin: 9px 0 5px;
   font-family: var(--font-sans);
-  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  font-size: 20px;
   letter-spacing: -0.035em;
 }
 
@@ -924,7 +884,7 @@ body {
 }
 
 .metric-card {
-  padding: 20px;
+  padding: var(--space-3);
   transition:
     transform 200ms var(--ease),
     box-shadow 200ms ease,
@@ -942,11 +902,11 @@ body {
 }
 
 .metric-card > strong {
-  margin-block: 14px 9px;
-  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  margin-block: var(--space-1) 0;
+  font-size: 20px;
+  line-height: 1.1;
 }
 
-.metric-card__foot small,
 .metric-trend {
   font-size: 0.75rem;
 }
@@ -981,7 +941,7 @@ body {
 
 .analytics-chart__summary strong {
   margin-top: 3px;
-  font-size: 1.3rem;
+  font-size: 20px;
   letter-spacing: -0.04em;
 }
 
@@ -1108,7 +1068,7 @@ body {
 }
 
 .status-chart__donut strong {
-  font-size: 1.45rem;
+  font-size: 20px;
   letter-spacing: -0.05em;
 }
 
@@ -1399,7 +1359,7 @@ body {
 .tenant-welcome-card h2 {
   margin: 13px 0 4px;
   font-family: var(--font-sans);
-  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-size: 20px;
   letter-spacing: -0.05em;
 }
 
@@ -1465,7 +1425,7 @@ body {
 .tenant-next-action__number {
   color: color-mix(in srgb, var(--brand) 22%, transparent);
   font-family: var(--font-display);
-  font-size: 2.4rem;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1;
 }
@@ -1542,8 +1502,8 @@ body {
 }
 
 .collection-search {
-  min-height: 44px;
-  border-radius: 12px;
+  min-height: 38px;
+  border-radius: 10px;
 }
 
 .collection-search input {
@@ -2140,7 +2100,7 @@ a:hover > .property-visual .property-visual__plan,
 .property-detail-identity h2 {
   margin: 12px 0 4px;
   font-family: var(--font-sans);
-  font-size: 1.65rem;
+  font-size: 20px;
   letter-spacing: -0.04em;
 }
 
@@ -2405,7 +2365,7 @@ a:hover > .property-visual .property-visual__plan,
 .tenant-property-card h2 {
   margin: 12px 0 4px;
   font-family: var(--font-sans);
-  font-size: 1.7rem;
+  font-size: 20px;
 }
 
 .tenant-property-card__content > p {
@@ -2682,17 +2642,36 @@ a:hover > .property-visual .property-visual__plan,
 .contracts-list > a {
   position: relative;
   display: grid;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
-  min-height: 82px;
-  padding: 14px 12px;
+  min-height: 68px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink);
+  overflow: hidden;
   transition:
     background 180ms ease,
-    transform 180ms var(--ease),
     box-shadow 180ms ease;
+}
+
+/* Repère d'entrée : une barre s'ouvre à gauche plutôt qu'un décalage de la
+   ligne entière, qui faisait sauter la lecture au survol. */
+.claims-list > a::before,
+.contracts-list > a::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--brand);
+  content: "";
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity 180ms var(--ease),
+    transform 180ms var(--ease);
 }
 
 .claims-list > a {
@@ -2704,13 +2683,18 @@ a:hover > .property-visual .property-visual__plan,
   border-bottom-color: transparent;
 }
 
-.claims-list > a:hover,
-.contracts-list > a:hover {
+.claims-list > a:is(:hover, :focus-visible),
+.contracts-list > a:is(:hover, :focus-visible) {
   z-index: 1;
   border-bottom-color: transparent;
   background: var(--canvas-soft);
   box-shadow: var(--shadow-sm);
-  transform: translateX(3px);
+}
+
+.claims-list > a:is(:hover, :focus-visible)::before,
+.contracts-list > a:is(:hover, :focus-visible)::before {
+  opacity: 1;
+  transform: scaleY(1);
 }
 
 .claims-list > a > time,
@@ -2718,6 +2702,31 @@ a:hover > .property-visual .property-visual__plan,
   color: var(--ink-faint);
   font-size: 0.75rem;
   white-space: nowrap;
+}
+
+/* Période et loyer : intitulé discret au-dessus, valeur alignée en chiffres
+   tabulaires pour que les colonnes se lisent verticalement. */
+.contracts-list__period,
+.contracts-list__rent {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.contracts-list__period small,
+.contracts-list__rent small {
+  color: var(--ink-faint);
+  font-size: 0.6rem;
+  font-weight: 570;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.contracts-list__period strong {
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 570;
 }
 
 .claims-list__main {
@@ -2953,7 +2962,7 @@ a:hover > .property-visual .property-visual__plan,
 
 .sla-card > strong {
   margin: 3px 0 4px;
-  font-size: 1.35rem;
+  font-size: 20px;
   letter-spacing: -0.045em;
 }
 
@@ -3435,12 +3444,18 @@ a:hover > .property-visual .property-visual__plan,
 .contracts-list__icon,
 .document-vault__icon {
   display: grid;
-  width: 43px;
-  height: 43px;
+  width: 36px;
+  height: 36px;
   place-items: center;
-  border-radius: 13px;
+  border-radius: 11px;
   color: var(--brand);
   background: var(--brand-soft);
+}
+
+.contracts-list__icon > svg,
+.document-vault__icon > svg {
+  width: 17px;
+  height: 17px;
 }
 
 .contracts-list__identity,
@@ -3470,11 +3485,43 @@ a:hover > .property-visual .property-visual__plan,
   font-size: 0.71rem;
 }
 
+/* Ligne d'en-tête : la référence et le statut se lisent côte à côte, au-dessus
+   du nom du logement. */
+.contracts-list__identity > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 4px;
+  gap: 7px;
+}
+
+.contracts-list__identity > span small {
+  margin-top: 0;
+  font-size: 0.63rem;
+  font-weight: 570;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.contracts-list__identity p {
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .contracts-list__rent {
   color: var(--brand);
-  font-size: 0.85rem;
-  font-weight: 610;
+  font-size: 0.82rem;
+  font-weight: 570;
   white-space: nowrap;
+}
+
+.contracts-list__rent strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .contract-detail-header__summary {
@@ -3496,7 +3543,7 @@ a:hover > .property-visual .property-visual__plan,
 .contract-detail-header__summary h2 {
   margin: 17px 0 4px;
   font-family: var(--font-sans);
-  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  font-size: 20px;
   letter-spacing: -0.04em;
 }
 
@@ -3735,135 +3782,255 @@ a:hover > .property-visual .property-visual__plan,
   display: grid;
   place-items: center;
   min-height: 620px;
-  padding: clamp(18px, 4vw, 42px);
+  padding: clamp(16px, 3vw, 36px);
   overflow: auto;
   border-radius: 18px;
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--brand) 8%, transparent), transparent),
+    linear-gradient(135deg, color-mix(in srgb, var(--brand) 10%, transparent), transparent 55%),
     var(--canvas-deep);
 }
 
-.contract-preview__paper {
-  width: min(100%, 620px);
-  min-height: 780px;
-  padding: clamp(30px, 6vw, 68px);
-  color: #183b32;
+/* La feuille imite un document imprimé : ses couleurs sont donc littérales et
+   ne suivent pas le thème de l'application, comme une page qui sortirait de
+   l'imprimante. Les tailles sont en px pour la même raison. */
+.contract-paper {
+  width: min(100%, 640px);
+  padding: clamp(26px, 5vw, 52px);
+  color: #1d3a33;
   background: #fffefb;
-  box-shadow: 0 22px 70px rgba(33, 52, 46, 0.18);
+  box-shadow: 0 22px 70px rgba(33, 52, 46, 0.2);
 }
 
-.contract-preview__paper > header {
+.contract-paper__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding-bottom: 20px;
-  border-bottom: 2px solid #dce9e3;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #0e4b3c;
+  gap: 16px;
 }
 
-.contract-preview__mark {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 12px;
-  color: #fffdf8;
-  background: #0e4b3c;
+.contract-paper__logo {
+  width: auto;
+  height: 34px;
+  object-fit: contain;
 }
 
-.contract-preview__paper > header strong,
-.contract-preview__paper > header small {
-  display: block;
-}
-
-.contract-preview__paper > header small {
-  margin-top: 3px;
-  color: #687f78;
-  font-size: 0.67rem;
-}
-
-.contract-preview__paper > header > small {
+.contract-paper__stamp {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border: 1px solid #cddbd5;
+  border-radius: 999px;
+  color: #4d6b62;
+  font-size: 9.5px;
+  font-weight: 570;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.contract-preview__title {
-  padding: 34px 0 22px;
+.contract-paper__title {
+  padding: 30px 0 24px;
   text-align: center;
 }
 
-.contract-preview__title h2 {
+.contract-paper__title h2 {
   margin: 0;
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
-  letter-spacing: 0.03em;
+  color: #0e4b3c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
-.contract-preview__title p {
+.contract-paper__title p {
   margin: 8px 0 0;
-  color: #687f78;
-  font-size: 0.72rem;
-}
-
-.contract-preview__parties {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.contract-preview__parties > div {
-  padding: 14px;
-  border: 1px solid #dce9e3;
-  border-radius: 10px;
-  background: #f8fbf9;
-}
-
-.contract-preview__parties small,
-.contract-preview__parties strong,
-.contract-preview__parties span {
-  display: block;
-}
-
-.contract-preview__parties small {
-  color: #687f78;
-  font-size: 0.63rem;
+  color: #7a8f88;
+  font-size: 10px;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
 }
 
-.contract-preview__parties strong {
-  margin: 5px 0 2px;
-  font-size: 0.76rem;
-}
-
-.contract-preview__parties span {
-  color: #48665e;
-  font-size: 0.68rem;
-}
-
-.contract-preview__paper > p {
-  margin: 24px 0 0;
-  font-family: Georgia, serif;
-  font-size: 0.75rem;
-  line-height: 1.9;
-}
-
-.contract-preview__clauses {
+.contract-paper__parties {
   display: grid;
-  gap: 9px;
-  margin-top: 24px;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.contract-preview__clauses span {
+.contract-paper__parties section {
+  padding: 13px 15px;
+  border: 1px solid #dce9e3;
+  border-radius: 9px;
+  background: #f7faf8;
+}
+
+.contract-paper__parties small {
   display: block;
-  height: 7px;
+  color: #0e4b3c;
+  font-size: 9px;
+  font-weight: 610;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contract-paper__parties strong {
+  display: block;
+  margin: 6px 0 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.contract-paper__parties p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #6b8079;
+  font-size: 11.5px;
+}
+
+.contract-paper__block {
+  margin-top: 26px;
+}
+
+.contract-paper__block h3 {
+  margin: 0 0 10px;
+  color: #0e4b3c;
+  font-size: 9.5px;
+  font-weight: 610;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Tableau de conditions : intitulé à gauche, valeur alignée à droite en
+   chiffres tabulaires pour que les montants se comparent verticalement. */
+.contract-terms {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #dce9e3;
+  border-radius: 9px;
+}
+
+.contract-terms > div {
+  display: grid;
+  align-items: baseline;
+  padding: 10px 15px;
+  border-top: 1px solid #eaf1ee;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.contract-terms > div:first-child {
+  border-top: 0;
+}
+
+.contract-terms dt {
+  color: #6b8079;
+  font-size: 11.5px;
+}
+
+.contract-terms dd {
+  margin: 0;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 570;
+  text-align: right;
+}
+
+.contract-terms .is-strong {
+  background: #f7faf8;
+}
+
+.contract-terms .is-strong dd {
+  color: #0e4b3c;
+  font-size: 14px;
+  font-weight: 610;
+}
+
+.contract-articles {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: 15px;
+  list-style: none;
+}
+
+.contract-articles li {
+  display: grid;
+  gap: 6px;
+}
+
+.contract-articles strong {
+  color: #1d3a33;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.contract-articles span {
+  display: block;
+  height: 6px;
   border-radius: 99px;
-  background: #e7eeea;
+  background: #e9f0ec;
 }
 
-.contract-preview__clauses span:nth-child(2n) {
-  width: 84%;
+.contract-articles span:last-child {
+  width: 72%;
 }
 
-.contract-preview__clauses span:nth-child(3n) {
-  width: 68%;
+.contract-paper__signatures {
+  display: grid;
+  margin-top: 30px;
+  gap: 34px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.contract-paper__signatures small {
+  color: #1d3a33;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.contract-paper__signatures span {
+  display: block;
+  height: 1px;
+  margin-top: 34px;
+  background: #cddbd5;
+}
+
+.contract-paper__signatures em {
+  display: block;
+  margin-top: 6px;
+  color: #8b9d97;
+  font-size: 9.5px;
+  font-style: normal;
+}
+
+.contract-paper__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  margin-top: 28px;
+  border-top: 1px solid #e4ede9;
+  color: #8b9d97;
+  font-size: 10px;
+  gap: 12px;
+}
+
+.contract-paper__foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 520px) {
+  .contract-paper__signatures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .contract-paper__head {
+    flex-direction: column;
+  }
 }
 
 .lease-wizard-page {
@@ -3956,7 +4123,7 @@ a:hover > .property-visual .property-visual__plan,
 .wizard-heading h2 {
   margin: 8px 0 5px;
   font-family: var(--font-sans);
-  font-size: 1.45rem;
+  font-size: 20px;
   letter-spacing: -0.04em;
 }
 
@@ -4662,7 +4829,7 @@ a:hover > .property-visual .property-visual__plan,
   margin: 0;
   color: var(--ink-strong);
   font-family: var(--font-display);
-  font-size: clamp(3.3rem, 6.3vw, 6.5rem);
+  font-size: 20px;
   font-weight: 590;
   letter-spacing: -0.065em;
   line-height: 0.96;
@@ -5379,7 +5546,7 @@ a:hover > .property-visual .property-visual__plan,
   max-width: 720px;
   color: var(--ink-on-brand);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-size: 20px;
   font-weight: 590;
   letter-spacing: -0.05em;
   line-height: 1.06;
@@ -5449,7 +5616,7 @@ a:hover > .property-visual .property-visual__plan,
 .legal-page h1 {
   margin: 18px 0 12px;
   font-family: var(--font-display);
-  font-size: clamp(2.3rem, 5vw, 4rem);
+  font-size: 20px;
   letter-spacing: -0.055em;
 }
 
@@ -5490,7 +5657,7 @@ a:hover > .property-visual .property-visual__plan,
   }
 
   .hero--product h1 {
-    font-size: clamp(3.3rem, 6.5vw, 5.4rem);
+    font-size: 20px;
   }
 }
 
@@ -5604,7 +5771,7 @@ a:hover > .property-visual .property-visual__plan,
     padding: 16px;
   }
 
-  .contract-preview__paper {
+  .contract-paper {
     min-height: 680px;
     padding: 36px;
   }
@@ -5640,7 +5807,7 @@ a:hover > .property-visual .property-visual__plan,
   }
 
   .page-header h1 {
-    font-size: 1.95rem;
+    font-size: 20px;
   }
 
   .claims-kpis,
@@ -5726,12 +5893,12 @@ a:hover > .property-visual .property-visual__plan,
     justify-content: flex-end;
   }
 
-  .contract-preview__paper {
+  .contract-paper {
     min-height: 590px;
     padding: 25px;
   }
 
-  .contract-preview__parties {
+  .contract-paper__parties {
     grid-template-columns: 1fr;
   }
 
@@ -5791,7 +5958,7 @@ a:hover > .property-visual .property-visual__plan,
   }
 
   .hero--product h1 {
-    font-size: clamp(2.85rem, 14vw, 4.1rem);
+    font-size: 20px;
   }
 
   .hero--product .hero__lead {

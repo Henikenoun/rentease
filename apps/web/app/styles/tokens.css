@@ -44,15 +44,45 @@
   --shadow-md: 0 18px 50px rgba(44, 58, 53, 0.12);
   --shadow-lg: 0 30px 80px rgba(42, 55, 50, 0.16);
 
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
-  --radius-xl: 36px;
+  /* --- Échelle typographique. 20px est le plafond absolu de l'application. --- */
+  --text-page-title: 20px;
+  --text-section: 16px;
+  --text-card-title: 14px;
+  --text-body: 14px;
+  --text-body-sm: 13px;
+  --text-label: 12px;
+  --text-meta: 11px;
+
+  --weight-strong: 600;
+  --weight-medium: 550;
+
+  /* --- Espacement : 4 / 8 / 12 / 16 / 24. Aucune autre valeur d'écart. --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  /* --- Rayons. Les alias hérités convergent vers ces trois valeurs. --- */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-container: 14px;
+  --radius-pill: 999px;
+
+  --radius-xs: var(--radius-control);
+  --radius-sm: var(--radius-card);
+  --radius-md: var(--radius-card);
+  --radius-lg: var(--radius-container);
+  --radius-xl: var(--radius-container);
+
+  /* --- Chrome de l'espace authentifié : hauteurs fixes du gabarit 100dvh. --- */
+  --sidebar-width: 232px;
+  --topbar-height: 52px;
+
   --content: 1180px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --panel-pad: 24px;
-  --row-height: 62px;
+  --panel-pad: var(--space-4);
+  --row-height: 44px;
 }
 
 :root[data-theme="minuit"] {

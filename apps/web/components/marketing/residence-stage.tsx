@@ -4,6 +4,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { usePointerTilt } from "@/hooks/use-pointer-tilt";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import {
   countUnits,
   countOccupiedUnits,
@@ -37,16 +38,12 @@ export function ResidenceStage() {
   // Suspension le temps d'une lecture rapprochée : elle se lève d'elle-même
   // dès que le pointeur quitte la scène.
   const [inspecting, setInspecting] = useState(false);
-  const [autoplay, setAutoplay] = useState(true);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const sceneRef = usePointerTilt<HTMLDivElement>();
 
   const residence = showcaseResidences[index] ?? showcaseResidences[0];
   const focusedFloor = residence.floors.find((floor) => floor.level === focusedLevel) ?? null;
-  const running = autoplay && !inspecting;
-
-  useEffect(() => {
-    setAutoplay(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
+  const running = !prefersReducedMotion && !inspecting;
 
   useEffect(() => {
     if (!running) {

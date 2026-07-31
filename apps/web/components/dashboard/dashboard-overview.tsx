@@ -25,13 +25,11 @@ export function DashboardOverview() {
 
   return (
     <div className="dashboard">
+      {/* La salutation est un texte d'appui : le titre nomme l'écran. */}
       <PageHeader
-        eyebrow={today}
-        title={user?.firstName ? `Bonjour ${user.firstName}.` : "Bonjour."}
+        title="Tableau de bord"
         description={
-          isTenant
-            ? "Votre logement, vos échéances et vos demandes réunis au même endroit."
-            : "Commencez par ce qui demande votre attention, puis explorez vos résultats."
+          user?.firstName ? `Bonjour ${user.firstName} · ${today}` : today
         }
         actions={
           isTenant ? (

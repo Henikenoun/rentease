@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight, Building2, Layers3, MapPin, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { PropertyMediaVisual } from "@/components/properties/property-media-visual";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
@@ -29,7 +28,7 @@ export function BuildingDetailView({ buildingId }: { buildingId: string }) {
   if (resource.status !== "success") {
     return (
       <div className="workspace-view">
-        <PageHeader eyebrow="Immeuble" title="Ouverture de l’adresse…" />
+        <PageHeader title="Immeuble" />
         <ResourceState
           status={resource.status}
           error={resource.error}
@@ -117,10 +116,7 @@ export function BuildingDetailView({ buildingId }: { buildingId: string }) {
         </Panel>
       </div>
 
-      <ContextualGuide title="Naviguez comme dans l’immeuble">
-        Chaque niveau regroupe ses lots. Ouvrez un logement pour consulter son contrat, ses
-        paiements et ses demandes.
-      </ContextualGuide>
+      
 
       <div className="floor-stack">
         {[...byFloor.entries()]

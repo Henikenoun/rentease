@@ -23,7 +23,6 @@ import { ClaimAssignmentCard } from "@/components/claims/claim-assignment-card";
 import { ClaimConversation } from "@/components/claims/claim-conversation";
 import { ClaimResolutionCard } from "@/components/claims/claim-resolution-card";
 import { ClaimTimeline } from "@/components/claims/claim-timeline";
-import { ContextualGuide } from "@/components/guidance/contextual-guide";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
@@ -248,10 +247,7 @@ export function ClaimDetailView({ claimId }: { claimId: string }) {
         <ClaimAiReview claim={claim} onReviewed={reloadDetail} />
       )}
 
-      <ContextualGuide title="Tout le suivi reste dans ce dossier">
-        Les décisions, messages, rendez-vous et confirmations de résolution apparaissent dans la
-        même chronologie.
-      </ContextualGuide>
+      
 
       <nav className="detail-tabs" aria-label="Sections de la demande">
         {[
