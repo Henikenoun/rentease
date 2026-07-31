@@ -135,6 +135,10 @@ export class LeasesService {
           startsAt: new Date(dto.startsAt),
           endsAt: dto.endsAt ? new Date(dto.endsAt) : undefined,
           monthlyRent: new Prisma.Decimal(dto.monthlyRent),
+          // BES-01 : à la création, le loyer courant est aussi le loyer de
+          // base. Les indexations feront diverger les deux valeurs sans
+          // jamais écraser la référence contractuelle.
+          baseRent: new Prisma.Decimal(dto.monthlyRent),
           depositAmount: new Prisma.Decimal(dto.depositAmount),
           currency: dto.currency,
         },

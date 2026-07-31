@@ -114,6 +114,63 @@ async function seed(): Promise<void> {
     },
   });
 
+  // BES-03 — Taux de retenue à la source (Tunisie 2026).
+  // Ces valeurs sont un point de départ : elles évoluent à chaque loi de
+  // finances et l'administrateur les modifie depuis l'application. Elles
+  // doivent être validées par un expert-comptable avant mise en production.
+  const withholdingRates = [
+    ['RAS-PP', 'Loyer versé à une personne physique (cas courant)', '1.5'],
+    ['RAS-PP-REEL', 'Personne physique au régime réel (RNR / RNS)', '5'],
+    ['RAS-PM-IS', 'Personne morale soumise à l’IS — loyer professionnel', '5'],
+    ['RAS-REDEV', 'Redevances et revenus de capitaux mobiliers assimilés', '15'],
+    ['RAS-NR', 'Loyer versé à un non-résident', '15'],
+    ['RAS-EXO', 'Cas exonéré ou hors champ', '0'],
+  ] as const;
+
+  const rateIdByCode = new Map<string, string>();
+  for (const [code, label, ratePercent] of withholdingRates) {
+    const rate = await prisma.taxWithholdingRate.upsert({
+      where: {
+        organizationId_code: { organizationId: organization.id, code },
+      },
+      update: { label, ratePercent },
+      create: {
+        organizationId: organization.id,
+        code,
+        label,
+        ratePercent,
+        base: code === 'RAS-EXO' ? 'NONE' : 'TTC',
+      },
+    });
+    rateIdByCode.set(code, rate.id);
+  }
+
+  // BES-04 — Catalogue d'équipements. Ajouter une ligne ici ne demande pas de
+  // migration : le formulaire du bien lit ce catalogue.
+  const amenities = [
+    ['CLIM', 'Climatiseur'],
+    ['CHAUFFAGE_CENTRAL', 'Chauffage central'],
+    ['CHAUFFE_EAU', 'Chauffe-eau'],
+    ['CUISINE_EQUIPEE', 'Cuisine équipée'],
+    ['ASCENSEUR', 'Ascenseur'],
+    ['PARKING', 'Place de parking'],
+  ] as const;
+
+  for (const [index, [code, label]] of amenities.entries()) {
+    await prisma.amenityOption.upsert({
+      where: {
+        organizationId_code: { organizationId: organization.id, code },
+      },
+      update: { label, sortOrder: index },
+      create: {
+        organizationId: organization.id,
+        code,
+        label,
+        sortOrder: index,
+      },
+    });
+  }
+
   const manager = await prisma.user.upsert({
     where: {
       organizationId_email: {
@@ -402,7 +459,16 @@ async function seed(): Promise<void> {
         noticeAt,
         endedAt,
         monthlyRent: property.monthlyRent,
+        // BES-01 : loyer de référence, distinct du loyer courant indexé.
+        baseRent: property.monthlyRent,
         depositAmount: property.monthlyRent.mul(2),
+        depositMonths: 2,
+        // BES-03 : le cas courant est le bailleur personne physique ; un bail
+        // sur trois illustre le régime professionnel.
+        withholdingRateId:
+          index % 3 === 0
+            ? rateIdByCode.get('RAS-PM-IS')
+            : rateIdByCode.get('RAS-PP'),
         currency: 'TND',
       },
       create: {
@@ -416,7 +482,16 @@ async function seed(): Promise<void> {
         noticeAt,
         endedAt,
         monthlyRent: property.monthlyRent,
+        // BES-01 : loyer de référence, distinct du loyer courant indexé.
+        baseRent: property.monthlyRent,
         depositAmount: property.monthlyRent.mul(2),
+        depositMonths: 2,
+        // BES-03 : le cas courant est le bailleur personne physique ; un bail
+        // sur trois illustre le régime professionnel.
+        withholdingRateId:
+          index % 3 === 0
+            ? rateIdByCode.get('RAS-PM-IS')
+            : rateIdByCode.get('RAS-PP'),
         currency: 'TND',
       },
     });

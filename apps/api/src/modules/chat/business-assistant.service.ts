@@ -386,6 +386,7 @@ export class BusinessAssistantService {
         ACTIVE: 'actif',
         NOTICE: 'en préavis',
         ENDED: 'terminé',
+        TERMINATED: 'résilié',
         CANCELLED: 'annulé',
         ARCHIVED: 'archivé',
       } satisfies Record<LeaseStatus, string>

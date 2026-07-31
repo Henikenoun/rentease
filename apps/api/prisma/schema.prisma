@@ -44,8 +44,16 @@ enum LeaseStatus {
   ACTIVE
   NOTICE
   ENDED
+  TERMINATED
   CANCELLED
   ARCHIVED
+}
+
+/// BES-07 — issue de la caution à la résiliation.
+enum DepositSettlement {
+  RESTITUTED
+  WITHHELD
+  PARTIAL
 }
 
 enum PaymentStatus {
@@ -172,6 +180,10 @@ model Organization {
   updatedAt       DateTime         @updatedAt @map("updated_at")
   users           User[]
   properties      Property[]
+  withholdingRates TaxWithholdingRate[]
+  amenityOptions  AmenityOption[]
+  rentRevisions   LeaseRentRevision[]
+  rentIncreaseNotifications RentIncreaseNotification[]
   buildings       Building[]
   floors          Floor[]
   propertyMedia   PropertyMedia[]
@@ -205,6 +217,7 @@ model User {
   updatedAt       DateTime         @updatedAt @map("updated_at")
   organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   leases          Lease[]          @relation("TenantLeases")
+  rentIncreaseNotifications RentIncreaseNotification[] @relation("RentIncreaseRecipient")
   claims          Claim[]          @relation("TenantClaims")
   assignedClaims  Claim[]          @relation("ClaimAssignee")
   claimEvents     ClaimEvent[]      @relation("ClaimEventActor")
@@ -282,6 +295,9 @@ model Property {
   surfaceM2       Decimal?       @db.Decimal(10, 2) @map("surface_m2")
   monthlyRent     Decimal        @db.Decimal(12, 2) @map("monthly_rent")
   currency        String         @default("TND") @db.Char(3)
+  /// BES-04 — attributs complémentaires du bien.
+  isFurnished     Boolean        @default(false) @map("is_furnished")
+  notes           String?        @db.Text
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @updatedAt @map("updated_at")
   organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -289,6 +305,7 @@ model Property {
   floor           Floor?         @relation(fields: [floorId], references: [id], onDelete: SetNull)
   leases          Lease[]
   media           PropertyMedia[]
+  amenities       PropertyAmenity[]
 
   @@unique([organizationId, reference])
   @@unique([id, organizationId])
@@ -336,6 +353,23 @@ model Lease {
   currency        String       @default("TND") @db.Char(3)
   noticeAt        DateTime?    @db.Date @map("notice_at")
   endedAt         DateTime?    @map("ended_at")
+  /// BES-01 — loyer contractuel d'origine, jamais écrasé par une indexation.
+  baseRent        Decimal      @db.Decimal(12, 2) @map("base_rent")
+  indexationRatePercent Decimal @default(5) @db.Decimal(6, 3) @map("indexation_rate_percent")
+  indexationStartsAt DateTime? @db.Date @map("indexation_starts_at")
+  lastIndexedAt   DateTime?    @db.Date @map("last_indexed_at")
+  /// BES-03 — code de retenue applicable au bailleur de ce bail.
+  withholdingRateId String?    @db.Uuid @map("withholding_rate_id")
+  /// BES-04 — caution exprimée en mois de loyer.
+  depositMonths   Int          @default(1) @map("deposit_months")
+  /// BES-06 — bail dont celui-ci est la reconduction.
+  renewedFromLeaseId String?   @db.Uuid @map("renewed_from_lease_id")
+  /// BES-07 — résiliation anticipée.
+  terminationReason String?    @db.VarChar(300) @map("termination_reason")
+  terminationEffectiveAt DateTime? @db.Date @map("termination_effective_at")
+  noticePeriodDays Int?        @map("notice_period_days")
+  depositSettlement DepositSettlement? @map("deposit_settlement")
+  depositWithheld Decimal?     @db.Decimal(12, 2) @map("deposit_withheld")
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -345,6 +379,10 @@ model Lease {
   claims          Claim[]
   documents       LeaseDocument[]
   chatConversations ChatConversation[]
+  withholdingRate TaxWithholdingRate? @relation(fields: [withholdingRateId], references: [id], onDelete: Restrict)
+  renewedFrom     Lease?       @relation("LeaseRenewal", fields: [renewedFromLeaseId], references: [id], onDelete: SetNull)
+  renewals        Lease[]      @relation("LeaseRenewal")
+  rentRevisions   LeaseRentRevision[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])
@@ -643,4 +681,135 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([organizationId, entityType, entityId])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// BES-03 — Retenue à la source
+//
+// Les taux sont des données, pas du code : ils changent à chaque loi de
+// finances et doivent rester modifiables par l'administrateur sans livraison.
+// ---------------------------------------------------------------------------
+
+enum WithholdingBase {
+  TTC
+  NONE
+}
+
+model TaxWithholdingRate {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid @map("organization_id")
+  code           String          @db.VarChar(24)
+  label          String          @db.VarChar(200)
+  /// Pourcentage appliqué à la base. 1.500 = 1,5 %.
+  ratePercent    Decimal         @db.Decimal(6, 3) @map("rate_percent")
+  base           WithholdingBase @default(TTC)
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leases         Lease[]
+
+  @@unique([organizationId, code])
+  @@unique([id, organizationId])
+  @@index([organizationId, isActive])
+  @@map("tax_withholding_rates")
+}
+
+// ---------------------------------------------------------------------------
+// BES-04 — Équipements du bien
+//
+// Catalogue par organisation plutôt qu'une énumération figée : ajouter un
+// équipement ne doit pas demander une migration.
+// ---------------------------------------------------------------------------
+
+model AmenityOption {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid @map("organization_id")
+  code           String            @db.VarChar(40)
+  label          String            @db.VarChar(120)
+  sortOrder      Int               @default(0) @map("sort_order")
+  isActive       Boolean           @default(true) @map("is_active")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  properties     PropertyAmenity[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive, sortOrder])
+  @@map("amenity_options")
+}
+
+model PropertyAmenity {
+  propertyId String        @db.Uuid @map("property_id")
+  amenityId  String        @db.Uuid @map("amenity_id")
+  property   Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    AmenityOption @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+  @@map("property_amenities")
+}
+
+// ---------------------------------------------------------------------------
+// BES-01 — Historique d'indexation
+//
+// Chaque révision annuelle est conservée : le loyer courant est une donnée
+// dérivée vérifiable, pas un champ écrasé sans trace.
+// ---------------------------------------------------------------------------
+
+model LeaseRentRevision {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid @map("organization_id")
+  leaseId        String       @db.Uuid @map("lease_id")
+  /// Rang de l'année contractuelle : 2 pour la première augmentation.
+  contractYear   Int          @map("contract_year")
+  previousRent   Decimal      @db.Decimal(12, 2) @map("previous_rent")
+  newRent        Decimal      @db.Decimal(12, 2) @map("new_rent")
+  ratePercent    Decimal      @db.Decimal(6, 3) @map("rate_percent")
+  effectiveAt    DateTime     @db.Date @map("effective_at")
+  appliedAt      DateTime?    @map("applied_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lease          Lease        @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  notifications  RentIncreaseNotification[]
+
+  @@unique([leaseId, contractYear])
+  @@index([organizationId, effectiveAt])
+  @@map("lease_rent_revisions")
+}
+
+// ---------------------------------------------------------------------------
+// BES-02 — Journal des alertes d'augmentation
+// ---------------------------------------------------------------------------
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model RentIncreaseNotification {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid @map("organization_id")
+  revisionId     String              @db.Uuid @map("revision_id")
+  recipientId    String              @db.Uuid @map("recipient_id")
+  channel        NotificationChannel
+  status         NotificationStatus  @default(PENDING)
+  /// Délai d'anticipation retenu au moment de l'envoi (15, 30 ou 60 jours).
+  leadDays       Int                 @map("lead_days")
+  scheduledFor   DateTime            @db.Date @map("scheduled_for")
+  sentAt         DateTime?           @map("sent_at")
+  failureReason  String?             @db.VarChar(300) @map("failure_reason")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  revision       LeaseRentRevision   @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  recipient      User                @relation("RentIncreaseRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([revisionId, recipientId, channel])
+  @@index([organizationId, status, scheduledFor])
+  @@map("rent_increase_notifications")
 }
